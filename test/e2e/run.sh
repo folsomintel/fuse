@@ -134,7 +134,7 @@ note "host:    $(printf '%s' "$STATUS" | grep 'active host' | tr -s ' ')"
 
 # The env block is resolved orchestrator side, so a CLI that can parse it is
 # necessary but not sufficient; an orchestrator older than #173 drops it.
-if ! "$FUSE" validate -f "$FF/Fusefile.env-secrets" >/dev/null 2>&1; then
+if ! "$FUSE" validate -f "$FF/fuse.env-secrets.yaml" >/dev/null 2>&1; then
   printf 'this fuse CLI cannot parse the env block (pre-#173). build from main.\n' >&2
   exit 1
 fi
@@ -143,7 +143,7 @@ fi
 
 if selected baseline; then
   head_ "baseline: schedule, boot, build, run, workspace"
-  if up baseline "$FF/Fusefile.baseline"; then
+  if up baseline "$FF/fuse.baseline.yaml"; then
     ok "environment created"
     expect "build steps ran"          "build ran"  "$(guest baseline 'cat /workspace/build.marker')"
     expect "run script ran"           "run ran"    "$(guest baseline 'cat /workspace/run.marker')"
@@ -162,7 +162,7 @@ fi
 if selected env; then
   head_ "env block: literals, secret refs, /fuse/env"
   TOKEN="tok-$$-abcdef"
-  if up env-secrets "$FF/Fusefile.env-secrets" --secret "api_token=$TOKEN"; then
+  if up env-secrets "$FF/fuse.env-secrets.yaml" --secret "api_token=$TOKEN"; then
     ok "environment created with secret supplied"
     expect "literal env reaches run"       "production" "$(guest env-secrets 'cat /workspace/run-mode.txt')"
     expect "secret env resolves in run"    "$TOKEN"     "$(guest env-secrets 'cat /workspace/run-token.txt')"
@@ -185,7 +185,7 @@ if selected env; then
 
     # The security property: the secret must not be recoverable from the
     # startup script, which is public on the host for the length of the boot.
-    SCRIPT="$("$FUSE" compile -f "$FF/Fusefile.env-secrets" --only startup-script 2>/dev/null)"
+    SCRIPT="$("$FUSE" compile -f "$FF/fuse.env-secrets.yaml" --only startup-script 2>/dev/null)"
     case "$SCRIPT" in
       *api_token*|*API_TOKEN=*) bad "secret name/value stays out of the startup script" ;;
       *) ok "secret name/value stays out of the startup script" ;;
@@ -203,7 +203,7 @@ if selected cache-env; then
   note "schema documents env as set for every build step; compile.go keeps"
   note "/fuse/env out of BuildScript. this records which one is true."
   TOKEN="tok-$$-cached"
-  if up cache-env "$FF/Fusefile.cache-env" --secret "api_token=$TOKEN"; then
+  if up cache-env "$FF/fuse.cache-env.yaml" --secret "api_token=$TOKEN"; then
     ok "environment created"
     CACHED_MODE="$(guest cache-env 'cat /workspace/cached-build-mode.txt')"
     BUILD_MODE="$(guest cache-env 'cat /workspace/build-mode.txt')"
@@ -234,7 +234,7 @@ fi
 
 if selected files; then
   head_ "files, copy, workspace resolution"
-  if up files-copy "$FF/Fusefile.files-copy"; then
+  if up files-copy "$FF/fuse.files-copy.yaml"; then
     ok "environment created"
     REPORT="$(guest files-copy 'cat /srv/work/report.txt')"
     contains "workspace honoured"            "workspace=/srv/work"   "$REPORT"
@@ -254,7 +254,7 @@ fi
 if selected cache; then
   head_ "layer cache, fuse build, --from-build"
 
-  PLAN="$("$FUSE" up -f "$FF/Fusefile.cache" --plan 2>&1)"
+  PLAN="$("$FUSE" up -f "$FF/fuse.cache.yaml" --plan 2>&1)"
   if [ $? -eq 0 ]; then
     ok "--plan prints a cache plan without creating anything"
     note "$(printf '%s' "$PLAN" | tr '\n' ' ' | cut -c1-140)"
@@ -264,13 +264,13 @@ if selected cache; then
 
   # First build populates the cache; the second must reuse it. layer3 stamps the
   # time it actually ran, so an unchanged stamp across two builds is reuse.
-  BUILD1="$("$FUSE" build -f "$FF/Fusefile.cache" --name "$PREFIX-cache-1" 2>&1)"
+  BUILD1="$("$FUSE" build -f "$FF/fuse.cache.yaml" --name "$PREFIX-cache-1" 2>&1)"
   if [ $? -eq 0 ]; then
     ok "fuse build produced an artifact"
     SNAP="$(printf '%s' "$BUILD1" | grep -oE '[a-z0-9-]*snap[a-z0-9-]*|[0-9a-f]{8,}' | tail -1)"
     note "artifact: ${SNAP:-<could not parse id>}"
 
-    BUILD2="$("$FUSE" build -f "$FF/Fusefile.cache" --name "$PREFIX-cache-2" 2>&1)"
+    BUILD2="$("$FUSE" build -f "$FF/fuse.cache.yaml" --name "$PREFIX-cache-2" 2>&1)"
     if [ $? -eq 0 ]; then
       if printf '%s' "$BUILD2" | grep -qiE "cached|reused|hit"; then
         ok "second build reports cache reuse"
@@ -283,7 +283,7 @@ if selected cache; then
     fi
 
     if [ -n "$SNAP" ]; then
-      if up from-build "$FF/Fusefile.cache" --from-build "$SNAP"; then
+      if up from-build "$FF/fuse.cache.yaml" --from-build "$SNAP"; then
         ok "--from-build boots the artifact"
         expect "build output present without rebuilding" "layer one" \
           "$(guest from-build 'cat /var/lib/e2e/layer1.txt')"
@@ -302,7 +302,7 @@ fi
 
 if selected health; then
   head_ "healthcheck verdict and expose"
-  if up healthcheck "$FF/Fusefile.healthcheck"; then
+  if up healthcheck "$FF/fuse.healthcheck.yaml"; then
     ok "environment created"
     expect "server is listening in guest" "healthy" \
       "$(guest healthcheck 'curl -sS -m 5 http://127.0.0.1:8080/health')"
@@ -350,7 +350,7 @@ fi
 
 if selected services; then
   head_ "services: compose on podman, service env secrets"
-  if up services "$FF/Fusefile.services" --secret "redis_args=--maxmemory 64mb"; then
+  if up services "$FF/fuse.services.yaml" --secret "redis_args=--maxmemory 64mb"; then
     ok "environment created"
     expect "run script ran" "services env up" "$(guest services 'cat /workspace/services.marker')"
     expect "compose provider present" "yes" \
@@ -397,7 +397,7 @@ fi
 if selected egress; then
   head_ "egress: direct is unchanged, proxy is enforced"
 
-  if up egress-direct "$FF/Fusefile.egress-direct"; then
+  if up egress-direct "$FF/fuse.egress-direct.yaml"; then
     ok "direct environment created"
     expect "direct writes a policy file saying so" "direct" \
       "$(guest egress-direct 'sed -n "s/.*\"mode\":\"\([a-z]*\)\".*/\1/p" /etc/fuse/egress.json')"
@@ -413,7 +413,7 @@ if selected egress; then
     bad "direct environment created"; note "$(tail -5 "$WORK/egress-direct.log")"
   fi
 
-  if up egress-proxy "$FF/Fusefile.egress-proxy"; then
+  if up egress-proxy "$FF/fuse.egress-proxy.yaml"; then
     ok "proxy environment created"
     DETAIL="$("$FUSE" -o json environment get "$(env_id egress-proxy)" 2>/dev/null)"
     EGRESS="$(printf '%s' "$DETAIL" | tr -d ' \n' | grep -o '"egress":{[^}]*}')"
@@ -464,21 +464,21 @@ if selected negative; then
   NEG="$FF/negative"
 
   # Parse-time. These must never reach an orchestrator.
-  "$FUSE" validate -f "$NEG/Fusefile.both-build-setup" >/dev/null 2>&1 \
+  "$FUSE" validate -f "$NEG/fuse.both-build-setup.yaml" >/dev/null 2>&1 \
     && bad "build and setup together is rejected" \
     || ok "build and setup together is rejected"
 
-  "$FUSE" validate -f "$NEG/Fusefile.bad-paths" >/dev/null 2>&1 \
+  "$FUSE" validate -f "$NEG/fuse.bad-paths.yaml" >/dev/null 2>&1 \
     && bad "copy into /fuse is rejected" \
     || ok "copy into /fuse is rejected"
 
   # Client side, before any network call.
-  OUT="$("$FUSE" validate -f "$NEG/Fusefile.missing-secret" --check-secrets 2>&1)"
+  OUT="$("$FUSE" validate -f "$NEG/fuse.missing-secret.yaml" --check-secrets 2>&1)"
   [ $? -ne 0 ] \
     && ok "missing secret fails --check-secrets" \
     || { bad "missing secret fails --check-secrets"; note "$OUT"; }
 
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.missing-secret" --task-id "$(task_id missing-secret)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.missing-secret.yaml" --task-id "$(task_id missing-secret)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "up refuses a missing secret"
     contains "refusal names the secret" "db_url" "$OUT"
@@ -489,7 +489,7 @@ if selected negative; then
 
   # Scheduler side. --dry-run would not exercise the scheduler, so these really
   # do post a create; the assertion is that it comes back refused.
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.overprovision" --task-id "$(task_id overprovision)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.overprovision.yaml" --task-id "$(task_id overprovision)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "over-provisioned cpu is refused"
     note "$(printf '%s' "$OUT" | tail -1 | cut -c1-120)"
@@ -499,7 +499,7 @@ if selected negative; then
     destroy_one "$(env_id overprovision)"
   fi
 
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.gpu" --task-id "$(task_id gpu)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.gpu.yaml" --task-id "$(task_id gpu)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "gpu request on a gpu-less fleet is refused"
     # The refusal is correct; the reason given is not. This spec asks for 2 CPU
@@ -521,7 +521,7 @@ if selected negative; then
     destroy_one "$(env_id gpu)"
   fi
 
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.badhost" --task-id "$(task_id badhost)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.badhost.yaml" --task-id "$(task_id badhost)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "placement.host gate is not relaxed"
     note "$(printf '%s' "$OUT" | tail -1 | cut -c1-120)"
@@ -532,7 +532,7 @@ if selected negative; then
 
   # An egress backend the orchestrator has not registered is refused before
   # any environment exists, naming the provider. Never a fallback to direct.
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.egress-unknown-provider" --task-id "$(task_id egress-unknown)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.egress-unknown-provider.yaml" --task-id "$(task_id egress-unknown)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "unknown egress provider is refused"
     contains "refusal names the provider" "no-such-backend" "$OUT"
@@ -543,7 +543,7 @@ if selected negative; then
   fi
 
   # A run that never returns must fail on the startup timeout.
-  OUT="$("$FUSE" up -f "$NEG/Fusefile.blocking-run" --task-id "$(task_id blocking)" 2>&1)"
+  OUT="$("$FUSE" up -f "$NEG/fuse.blocking-run.yaml" --task-id "$(task_id blocking)" 2>&1)"
   if [ $? -ne 0 ]; then
     ok "a blocking run fails on the startup timeout"
     note "$(printf '%s' "$OUT" | tail -1 | cut -c1-120)"

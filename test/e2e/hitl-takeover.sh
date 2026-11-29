@@ -24,8 +24,8 @@ URL="${FUSE_URL:-}"
 TOKEN="${FUSE_TOKEN:-}"
 PREFIX="${E2E_PREFIX:-e2e}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-FF="$HERE/fusefiles/Fusefile.hitl-takeover"
-FF_EXPIRY="$HERE/fusefiles/Fusefile.hitl-expiry"
+FF="$HERE/fusefiles/fuse.hitl-takeover.yaml"
+FF_EXPIRY="$HERE/fusefiles/fuse.hitl-expiry.yaml"
 SECRET_VALUE="e2e-secret-$$-$(date +%s)"
 
 PASS=0; FAIL=0; SKIP=0

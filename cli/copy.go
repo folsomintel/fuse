@@ -62,7 +62,7 @@ type copyEntryStat struct {
 // cannot:
 //
 //   - `from` resolves against the Fusefile's directory, never the process
-//     working directory, so `fuse up ./repro/Fusefile` copies the same files it
+//     working directory, so `fuse up ./repro/fuse.yaml` copies the same files it
 //     would from inside that directory.
 //   - a symlink is an error rather than something followed. Following one
 //     silently ships whatever it points at, which for an absolute or escaping

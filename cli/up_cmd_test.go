@@ -30,7 +30,7 @@ run: ./start.sh
 secrets:
   - pg_password
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +127,7 @@ resources:
   gpu_kind: a100
 run: ./start.sh
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -658,7 +658,7 @@ placement:
     tier: build
 run: ./start.sh
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -766,11 +766,11 @@ func TestFindFusefilePath(t *testing.T) {
 	if got, err := findFusefilePath("custom.yaml", nil); err != nil || got != "custom.yaml" {
 		t.Errorf("findFusefilePath(-f custom.yaml) = %q, %v, want custom.yaml, nil", got, err)
 	}
-	if got, err := findFusefilePath("", []string{"other/Fusefile"}); err != nil || got != "other/Fusefile" {
-		t.Errorf("findFusefilePath(positional) = %q, %v, want other/Fusefile, nil", got, err)
+	if got, err := findFusefilePath("", []string{"other/fuse.yaml"}); err != nil || got != "other/fuse.yaml" {
+		t.Errorf("findFusefilePath(positional) = %q, %v, want other/fuse.yaml, nil", got, err)
 	}
 
-	for _, name := range []string{"Fusefile", "Fusefile.yaml", "Fusefile.yml", "fusefile.yaml", "fusefile.yml"} {
+	for _, name := range []string{"fuse.yaml", "fuse.yml"} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
 			writeFile(t, dir, name, "version: 1\nrun: ./start.sh\n")
@@ -780,27 +780,36 @@ func TestFindFusefilePath(t *testing.T) {
 			if err != nil {
 				t.Fatalf("findFusefilePath: %v", err)
 			}
-			// case-insensitively: on a case-insensitive filesystem the
-			// candidate that matches first differs only in case from the name
-			// on disk, and still opens the same file.
-			if !strings.EqualFold(got, name) {
+			if got != name {
 				t.Errorf("findFusefilePath = %q, want %q", got, name)
 			}
 		})
 	}
 
-	t.Run("prefers Fusefile when several exist", func(t *testing.T) {
+	t.Run("prefers fuse.yaml when both exist", func(t *testing.T) {
 		dir := t.TempDir()
-		writeFile(t, dir, "fusefile.yml", "version: 1\nrun: ./start.sh\n")
-		writeFile(t, dir, "Fusefile", "version: 1\nrun: ./start.sh\n")
+		writeFile(t, dir, "fuse.yml", "version: 1\nrun: ./start.sh\n")
+		writeFile(t, dir, "fuse.yaml", "version: 1\nrun: ./start.sh\n")
 		t.Chdir(dir)
 
 		got, err := findFusefilePath("", nil)
 		if err != nil {
 			t.Fatalf("findFusefilePath: %v", err)
 		}
-		if got != "Fusefile" {
-			t.Errorf("findFusefilePath = %q, want Fusefile", got)
+		if got != "fuse.yaml" {
+			t.Errorf("findFusefilePath = %q, want fuse.yaml", got)
+		}
+	})
+
+	// the old extensionless name is no longer discovered: it has to be
+	// renamed or passed with -f.
+	t.Run("ignores the old Fusefile name", func(t *testing.T) {
+		dir := t.TempDir()
+		writeFile(t, dir, "Fusefile", "version: 1\nrun: ./start.sh\n")
+		t.Chdir(dir)
+
+		if got, err := findFusefilePath("", nil); err == nil {
+			t.Fatalf("findFusefilePath = %q, want an error", got)
 		}
 	})
 
@@ -809,7 +818,7 @@ func TestFindFusefilePath(t *testing.T) {
 
 		_, err := findFusefilePath("", nil)
 		if err == nil {
-			t.Fatal("want an error in a directory with no Fusefile")
+			t.Fatal("want an error in a directory with no fuse.yaml")
 		}
 		for _, name := range fusefileNames {
 			if !strings.Contains(err.Error(), name) {
@@ -818,22 +827,22 @@ func TestFindFusefilePath(t *testing.T) {
 		}
 	})
 
-	// a directory named Fusefile is not a Fusefile, and must not shadow the
-	// other candidates.
+	// a directory named fuse.yaml is not a Fusefile, and must not shadow the
+	// other candidate.
 	t.Run("skips a directory", func(t *testing.T) {
 		dir := t.TempDir()
-		if err := os.Mkdir(filepath.Join(dir, "Fusefile"), 0o755); err != nil {
+		if err := os.Mkdir(filepath.Join(dir, "fuse.yaml"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		writeFile(t, dir, "Fusefile.yaml", "version: 1\nrun: ./start.sh\n")
+		writeFile(t, dir, "fuse.yml", "version: 1\nrun: ./start.sh\n")
 		t.Chdir(dir)
 
 		got, err := findFusefilePath("", nil)
 		if err != nil {
 			t.Fatalf("findFusefilePath: %v", err)
 		}
-		if got != "Fusefile.yaml" {
-			t.Errorf("findFusefilePath = %q, want Fusefile.yaml", got)
+		if got != "fuse.yml" {
+			t.Errorf("findFusefilePath = %q, want fuse.yml", got)
 		}
 	})
 }
@@ -873,7 +882,7 @@ healthcheck:
   retries: 12
   start_period: 10s
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}

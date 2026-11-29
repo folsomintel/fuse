@@ -10,6 +10,10 @@ what image or rootfs to use, how much CPU/memory/storage/GPU it needs, what buil
 and run commands to execute, what services to bring up alongside it, and what ports
 to expose.
 
+It is a YAML file named `fuse.yaml` (or `fuse.yml`), which `fuse up`, `fuse build`,
+`fuse compile` and `fuse validate` find in the working directory when no path is
+given.
+
 A Fusefile is parsed and compiled entirely client-side (by the CLI) into the
 orchestrator's wire format. The orchestrator itself never sees a Fusefile, only the
 compiled `CreateEnvironmentRequest`.
@@ -39,12 +43,9 @@ parsed. `fuse init` writes it into every scaffolded Fusefile.
 The schema works in any editor that speaks the [YAML Language
 Server](https://github.com/redhat-developer/vscode-yaml): VS Code with the YAML
 extension, Neovim with `yamlls`, JetBrains IDEs, and Helix. In an editor that
-lets you map schemas to file names instead, point the same URL at `Fusefile`.
-
-One catch: because a Fusefile has no extension, most editors do not recognize
-it as YAML at all, so you get neither highlighting nor the schema until you
-associate the filename. [Editor setup](/docs/guides/editor-setup) has the
-config for VS Code, Zed, Neovim, Vim, Helix, JetBrains, Emacs, and `bat`.
+lets you map schemas to file names instead, point the same URL at `fuse.yaml`.
+[Editor setup](/docs/guides/editor-setup) has the config for VS Code, Zed,
+Neovim, Vim, Helix, JetBrains, Emacs, and `bat`.
 
 Two things to know about it:
 
@@ -804,7 +805,7 @@ run: ./start.sh
 The rules:
 
 - **`from` is relative to the Fusefile**, not to your working directory, so
-  `fuse up ./repro/Fusefile` copies the same sources it would from inside
+  `fuse up ./repro/fuse.yaml` copies the same sources it would from inside
   `./repro`. An absolute path is taken as written.
 - **`to` may be absolute or relative to `workspace`**, the same directory
   `setup` and `run` already start in. A relative `to` with the default
@@ -1133,7 +1134,7 @@ the guest instead.
 fuse init
 ```
 
-writes a commented starter Fusefile to `./Fusefile` (or a path passed via
+writes a commented starter Fusefile to `./fuse.yaml` (or a path passed via
 `-f`/`--file`), and a [`.fuseignore`](#fuseignore) next to it. Pass `--force` to
 overwrite an existing file. The scaffold covers the common CPU case and omits
 the GPU fields, add them by hand from the reference above.
@@ -1175,7 +1176,7 @@ Secret values are never accepted or printed, only the names. See
 fuse up
 ```
 
-reads a Fusefile (default `./Fusefile`, or a positional path, or `-f/--file`),
+reads a Fusefile (default `./fuse.yaml`, or a positional path, or `-f/--file`),
 compiles it, resolves required secrets from `--secret key=value` flags and/or a
 `--secrets-file`, and creates an environment from the result, streaming
 provisioning events until a terminal state, unless `--no-wait` is passed. If any

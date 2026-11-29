@@ -31,7 +31,7 @@ CREATE_P99_LIMIT="${CREATE_P99_LIMIT:-60}"
 EXEC_P99_LIMIT="${EXEC_P99_LIMIT:-10}"
 ERR_LIMIT="${ERR_LIMIT:-0.05}"
 EXEC_SAMPLE="${EXEC_SAMPLE:-32}"
-FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/Fusefile.bench}"
+FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/fuse.bench.yaml}"
 OUT="${OUT:-$(default_out density-ramp)}"
 RUN="ramp$(date +%s)"
 

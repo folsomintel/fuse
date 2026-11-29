@@ -20,7 +20,7 @@ set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
 N="${N:-10}"
-FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/Fusefile.bench}"
+FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/fuse.bench.yaml}"
 FROM_BUILD="${FROM_BUILD:-}"          # optional build-snapshot id for the warm-boot test
 OUT="${OUT:-$HOME/fuse-bench-$(date +%s)}"
 METRICS_URL="${METRICS_URL:-http://127.0.0.1:8080/metrics}"

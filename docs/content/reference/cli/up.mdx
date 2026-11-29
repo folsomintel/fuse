@@ -165,10 +165,10 @@ in the working directory for these names, in order, and uses the first that
 exists:
 
 ```
-Fusefile   Fusefile.yaml   Fusefile.yml   fusefile.yaml   fusefile.yml
+fuse.yaml   fuse.yml
 ```
 
-If none of them is there, the error names all five rather than reporting a
+If neither is there, the error names both rather than reporting a
 failed open of one. Discovery does not walk up to a parent directory: one
 level too deep, pass `-f`.
 
@@ -179,9 +179,9 @@ operation and path appear twice because the CLI prefixes an error that already
 names them).
 
 ```bash
-fuse up                                 # ./Fusefile, ./Fusefile.yaml, ...
-fuse up ./services/api/Fusefile
-fuse up -f custom.fusefile.yaml
+fuse up                                 # ./fuse.yaml, then ./fuse.yml
+fuse up ./services/api/fuse.yaml
+fuse up -f custom.yaml
 ```
 
 ## Secrets

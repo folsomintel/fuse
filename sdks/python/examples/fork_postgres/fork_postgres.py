@@ -696,7 +696,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         default="",
         help="boot main from this `fuse build` artifact instead of building",
     )
-    ap.add_argument("--fusefile", default=str(HERE / "Fusefile"))
+    ap.add_argument("--fusefile", default=str(HERE / "fuse.yaml"))
     ap.add_argument("--fuse-bin", default="fuse", help="cli used for build and up")
     ap.add_argument("--context", default="", help="cli context, if not the active one")
     ap.add_argument("--amcheck", type=int, default=5, help="copies to run pg_amcheck on")

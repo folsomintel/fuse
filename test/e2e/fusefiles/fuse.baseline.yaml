@@ -13,7 +13,7 @@ resources:
   max_runtime: 20m
 
 # with cache off, build steps are folded into the startup script rather than
-# run through the layer-cache exec path. Fusefile.cache covers the other one.
+# run through the layer-cache exec path. fuse.cache.yaml covers the other one.
 build:
   - 'echo "build ran" > /workspace/build.marker'
   # a step's workdir is wrapped in a subshell, so it must not leak into the next

@@ -31,20 +31,20 @@ boot with a bare `fuse up`, see
 
 | Flag | Purpose |
 | --- | --- |
-| `-f, --file` | Path to write. Default: `./Fusefile`. |
+| `-f, --file` | Path to write. Default: `./fuse.yaml`. |
 | `--force` | Overwrite an existing Fusefile or `.fuseignore` at the target path. |
 
 ## Examples
 
 ```bash
 fuse init
-# writes ./Fusefile and ./.fuseignore
+# writes ./fuse.yaml and ./.fuseignore
 
-fuse init ./services/api/Fusefile
+fuse init ./services/api/fuse.yaml
 # the positional argument is the file to write, not a directory
 
 fuse init --force
-# overwrites an existing ./Fusefile and ./.fuseignore
+# overwrites an existing ./fuse.yaml and ./.fuseignore
 ```
 
 Without `--force`, `init` refuses to overwrite an existing file at the target

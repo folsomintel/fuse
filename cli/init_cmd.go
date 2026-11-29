@@ -209,7 +209,7 @@ func newInitCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&file, "file", "f", "", "path to write the Fusefile (default: ./Fusefile, or the positional path)")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "path to write the Fusefile (default: ./fuse.yaml, or the positional path)")
 	cmd.Flags().BoolVar(&force, "force", false, "overwrite an existing Fusefile and .fuseignore")
 	return cmd
 }

@@ -21,7 +21,7 @@ var updateGolden = flag.Bool("update", false, "rewrite compile golden files")
 
 // fixtureFusefile is the checked-in Fusefile the golden tests compile. its
 // parent directory name ("compile") is also the default task id.
-const fixtureFusefile = "testdata/compile/Fusefile"
+const fixtureFusefile = "testdata/compile/fuse.yaml"
 
 // runCompile executes `fuse compile` with args appended, capturing stdout.
 // the config path points into a temp dir with no config file, so the command
@@ -218,7 +218,7 @@ func TestCompileOnlyParts(t *testing.T) {
 // setup phase's result.
 func TestCompileFromBuild(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	fusefile := "version: 1\n\nresources:\n  cpus: 1\n  memory: 512MB\n\nsetup:\n  - apt-get update -qq\n\nrun: ./start.sh\n"
 	if err := os.WriteFile(target, []byte(fusefile), 0o600); err != nil {
 		t.Fatal(err)
@@ -262,7 +262,7 @@ func TestCompileFromBuild(t *testing.T) {
 	}
 
 	// a build artifact and `image` both name the rootfs, so refuse both.
-	withImage := filepath.Join(dir, "Fusefile.image")
+	withImage := filepath.Join(dir, "fuse.image.yaml")
 	if err := os.WriteFile(withImage, []byte("version: 1\n\nimage: ghcr.io/acme/worker:latest\n\nrun: ./start.sh\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -311,7 +311,7 @@ func TestCompileHonoursOutputFlag(t *testing.T) {
 // the `fuse init` scaffold must compile and render.
 func TestCompileInitScaffold(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(target, []byte(initScaffold), 0o600); err != nil {
 		t.Fatal(err)
 	}

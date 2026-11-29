@@ -21,7 +21,7 @@ resources:
 run: echo "hello from $(hostname)" > hello.txt
 ```
 
-Save that as `./Fusefile` and bring it up with no flags at all:
+Save that as `./fuse.yaml` and bring it up with no flags at all:
 
 ```bash
 fuse up
@@ -78,7 +78,7 @@ echo "hello from $(hostname)" > hello.txt
 
 **There is no `task_id` key.** The CLI derives the task id from the Fusefile's
 parent directory name, falling back to `fuse-env` for degenerate paths. A
-Fusefile in `~/work/hello/Fusefile` shows up as task `hello` in
+Fusefile in `~/work/hello/fuse.yaml` shows up as task `hello` in
 `fuse environment list`.
 
 **`run` must terminate.** The startup script runs synchronously while the

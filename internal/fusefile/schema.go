@@ -256,7 +256,7 @@ type File struct {
 type CopyEntry struct {
 	// From is a file or directory on the authoring machine, resolved
 	// relative to the Fusefile's directory rather than the process working
-	// directory, so `fuse up ./repro/Fusefile` copies the same sources it
+	// directory, so `fuse up ./repro/fuse.yaml` copies the same sources it
 	// would from inside that directory. A directory is expanded
 	// client-side into one entry per regular file; a symlink is an error
 	// rather than something silently followed out of the tree.

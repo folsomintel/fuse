@@ -12,7 +12,7 @@ import (
 
 func TestInitWritesParseableFusefile(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	cfg := filepath.Join(dir, "config.yaml")
 
 	_, err := capture(t, func() error {
@@ -106,7 +106,7 @@ func TestInitWritesAUsableFuseignore(t *testing.T) {
 
 	_, err := capture(t, func() error {
 		root := newRootCmd()
-		root.SetArgs([]string{"--config", cfg, "init", "-f", filepath.Join(dir, "Fusefile")})
+		root.SetArgs([]string{"--config", cfg, "init", "-f", filepath.Join(dir, "fuse.yaml")})
 		return root.Execute()
 	})
 	if err != nil {
@@ -136,7 +136,7 @@ func TestInitWritesAUsableFuseignore(t *testing.T) {
 func TestInitRefusesToOverwriteTheFuseignore(t *testing.T) {
 	dir := t.TempDir()
 	cfg := filepath.Join(dir, "config.yaml")
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 
 	sentinel := "*.log\n"
 	if err := os.WriteFile(filepath.Join(dir, fuseignoreName), []byte(sentinel), 0o644); err != nil {
@@ -164,7 +164,7 @@ func TestInitRefusesToOverwriteTheFuseignore(t *testing.T) {
 
 func TestInitRefusesOverwrite(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	cfg := filepath.Join(dir, "config.yaml")
 
 	sentinel := "# sentinel, do not touch\n"

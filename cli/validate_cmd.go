@@ -139,7 +139,7 @@ func newValidateCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./Fusefile, or the positional path)")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./fuse.yaml, or the positional path)")
 	cmd.Flags().BoolVar(&quiet, "quiet", false, "suppress all output, report the verdict through the exit code only")
 	cmd.Flags().BoolVar(&checkSecrets, "check-secrets", false, "also fail when a required secret is missing from --secret/--secrets-file")
 	cmd.Flags().StringArrayVar(&secrets, "secret", nil, "secret as key=value, for --check-secrets (repeatable, overrides --secrets-file)")

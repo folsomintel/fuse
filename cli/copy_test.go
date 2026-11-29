@@ -74,7 +74,7 @@ func TestCollectCopyFilesDirectory(t *testing.T) {
 }
 
 // `from` is relative to the Fusefile's directory, not the process working
-// directory, so `fuse up ../other/Fusefile` copies that directory's files.
+// directory, so `fuse up ../other/fuse.yaml` copies that directory's files.
 func TestCollectCopyFilesResolvesAgainstTheFusefile(t *testing.T) {
 	root := writeCopyTree(t)
 	t.Chdir(t.TempDir())
@@ -189,7 +189,7 @@ func TestUpSendsCopiedFilesInTheCreateBody(t *testing.T) {
 
 	dir := t.TempDir()
 	mustWrite(t, filepath.Join(dir, "src", "main.go"), "package main\n")
-	mustWrite(t, filepath.Join(dir, "Fusefile"), `version: 1
+	mustWrite(t, filepath.Join(dir, "fuse.yaml"), `version: 1
 copy:
   - from: ./src
     to: src
@@ -201,7 +201,7 @@ run: ./start.sh
 		root := newRootCmd()
 		root.SetArgs([]string{
 			"--config", cfg, "-o", "json",
-			"up", "-f", filepath.Join(dir, "Fusefile"), "--task-id", "t", "--no-wait",
+			"up", "-f", filepath.Join(dir, "fuse.yaml"), "--task-id", "t", "--no-wait",
 		})
 		return root.Execute()
 	})
@@ -284,7 +284,7 @@ func TestUpShowCopyPrintsAndStillCreates(t *testing.T) {
 	mustWrite(t, filepath.Join(dir, "src", "app.log"), "noise\n")
 	mustWrite(t, filepath.Join(dir, "src", "node_modules", "pkg", "index.js"), "module.exports = {}\n")
 	mustWrite(t, filepath.Join(dir, ".fuseignore"), "*.log\n")
-	mustWrite(t, filepath.Join(dir, "Fusefile"), `version: 1
+	mustWrite(t, filepath.Join(dir, "fuse.yaml"), `version: 1
 copy:
   - from: ./src
     to: src
@@ -296,7 +296,7 @@ run: ./start.sh
 		root := newRootCmd()
 		root.SetArgs([]string{
 			"--config", cfg, "-o", "json",
-			"up", "-f", filepath.Join(dir, "Fusefile"), "--task-id", "t", "--no-wait", "--show-copy",
+			"up", "-f", filepath.Join(dir, "fuse.yaml"), "--task-id", "t", "--no-wait", "--show-copy",
 		})
 		return root.Execute()
 	})

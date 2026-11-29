@@ -31,7 +31,7 @@ run: ./start.sh
 	if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte(`{"name":"x"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ setup:
     inputs:
       - package.json
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -321,7 +321,7 @@ setup:
     inputs:
       - package.json
 `
-	path := filepath.Join(dir, "Fusefile")
+	path := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}

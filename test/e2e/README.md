@@ -71,14 +71,14 @@ the prefix is touched, so a run cannot disturb environments it did not create.
 
 | Case      | Fusefile               | What it proves                                                                                                                                               |
 | --------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| baseline  | `Fusefile.baseline`    | scheduling, boot, build steps, run, workspace, per-step `workdir` scoping                                                                                    |
-| env       | `Fusefile.env-secrets` | top-level `env` literals and secret refs reach build and run; secrets stay out of the startup script                                                         |
-| cache-env | `Fusefile.cache-env`   | whether `env` reaches build steps on the layer-cache path as well as the startup-script path                                                                 |
-| files     | `Fusefile.files-copy`  | `files` content and modes, `copy` directory walking, relative paths resolving against a non-default `workspace`                                              |
-| cache     | `Fusefile.cache`       | `--plan`, layer reuse across two builds, `fuse build` artifacts, `fuse up --from-build`                                                                      |
-| health    | `Fusefile.healthcheck` | the probe verdict reaching the orchestrator API, and `expose` reachable from outside the host                                                                |
-| services  | `Fusefile.services`    | compose services and service-env secrets                                                                                                                     |
-| egress    | `Fusefile.egress-*`    | direct is unchanged and reaches out; proxy sets the variables in run and exec, fetches only through the proxy, drops a fetch around it, and fails DNS closed |
+| baseline  | `fuse.baseline.yaml`    | scheduling, boot, build steps, run, workspace, per-step `workdir` scoping                                                                                    |
+| env       | `fuse.env-secrets.yaml` | top-level `env` literals and secret refs reach build and run; secrets stay out of the startup script                                                         |
+| cache-env | `fuse.cache-env.yaml`   | whether `env` reaches build steps on the layer-cache path as well as the startup-script path                                                                 |
+| files     | `fuse.files-copy.yaml`  | `files` content and modes, `copy` directory walking, relative paths resolving against a non-default `workspace`                                              |
+| cache     | `fuse.cache.yaml`       | `--plan`, layer reuse across two builds, `fuse build` artifacts, `fuse up --from-build`                                                                      |
+| health    | `fuse.healthcheck.yaml` | the probe verdict reaching the orchestrator API, and `expose` reachable from outside the host                                                                |
+| services  | `fuse.services.yaml`    | compose services and service-env secrets                                                                                                                     |
+| egress    | `fuse.egress-*.yaml`    | direct is unchanged and reaches out; proxy sets the variables in run and exec, fetches only through the proxy, drops a fetch around it, and fails DNS closed |
 | negative  | `negative/*`           | the refusals: bad manifests, missing secrets, over-provisioning, GPU on a GPU-less fleet, unknown host pin, unknown egress provider, a blocking `run`        |
 
 Negative cases are as load-bearing as positive ones. A scheduler that accepts a

@@ -48,12 +48,12 @@ The path is resolved exactly as it is for
 [`fuse up`](/reference/cli/up#path-resolution): `-f/--file` if set, then a
 positional argument, then the first Fusefile discovered in the working
 directory. ([`fuse init`](/reference/cli/init) differs: it picks a write
-target, so it always defaults to the literal `./Fusefile`.)
+target, so it always defaults to the literal `./fuse.yaml`.)
 
 ```bash
-fuse validate                        # ./Fusefile, ./Fusefile.yaml, ...
-fuse validate ./repro/Fusefile
-fuse validate -f custom.fusefile.yaml
+fuse validate                        # ./fuse.yaml, then ./fuse.yml
+fuse validate ./repro/fuse.yaml
+fuse validate -f custom.yaml
 ```
 
 ## Examples
@@ -62,7 +62,7 @@ A valid file:
 
 ```bash
 fuse validate
-# Fusefile is valid
+# fuse.yaml is valid
 # required secrets: pg_password
 echo $?
 # 0
@@ -72,10 +72,10 @@ An invalid file reports every problem in one pass, not one per run:
 
 ```bash
 fuse validate
-# Fusefile: version: must be 1
-# Fusefile: services.db: image is required
-# Fusefile: expose[0].port: must be between 1 and 65535
-# Fusefile: resources.memory: invalid size "2 gigs"
+# fuse.yaml: version: must be 1
+# fuse.yaml: services.db: image is required
+# fuse.yaml: expose[0].port: must be between 1 and 65535
+# fuse.yaml: resources.memory: invalid size "2 gigs"
 echo $?
 # 1
 ```
@@ -86,7 +86,7 @@ field); structural and compile problems name the field but not yet a position:
 
 ```bash
 fuse validate
-# Fusefile:2: field nope not found in type fusefile.Fusefile
+# fuse.yaml:2: field nope not found in type fusefile.Fusefile
 ```
 
 Exit code only, for a hook that has its own reporting:
@@ -104,7 +104,7 @@ fuse validate -o json
 
 ```json
 {
-  "path": "Fusefile",
+  "path": "fuse.yaml",
   "valid": false,
   "errors": [
     { "path": "version", "message": "must be 1" },
@@ -131,7 +131,7 @@ can opt in:
 
 ```bash
 fuse validate --check-secrets --secrets-file .env.secrets
-# Fusefile: secrets: required secret "pg_password" is not set
+# fuse.yaml: secrets: required secret "pg_password" is not set
 ```
 
 ## What validate cannot check

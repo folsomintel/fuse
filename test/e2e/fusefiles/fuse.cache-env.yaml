@@ -1,6 +1,6 @@
 version: 1
 
-# the same env block as Fusefile.env-secrets, but with the layer cache on.
+# the same env block as fuse.env-secrets.yaml, but with the layer cache on.
 #
 # this one exists to pin down a discrepancy rather than to prove a feature.
 # schema/fusefile-v1.json documents env as "set for every build step and for

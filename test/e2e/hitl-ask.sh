@@ -24,7 +24,7 @@ URL="${FUSE_URL:-}"
 TOKEN="${FUSE_TOKEN:-}"
 PREFIX="${E2E_PREFIX:-e2e}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-FF="$HERE/fusefiles/Fusefile.hitl-ask"
+FF="$HERE/fusefiles/fuse.hitl-ask.yaml"
 
 PASS=0; FAIL=0; SKIP=0
 FAILED_CASES=()

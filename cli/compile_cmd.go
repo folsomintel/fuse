@@ -285,7 +285,7 @@ func newCompileCmd() *cobra.Command {
 			return writeCompiled(out, resolved, c, req)
 		},
 	}
-	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./Fusefile, or the positional path)")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./fuse.yaml, or the positional path)")
 	cmd.Flags().StringVar(&taskID, "task-id", "", "environment task id (default: the Fusefile's parent directory name)")
 	cmd.Flags().StringVar(&format, "format", "", "output format: text | json | yaml (overrides -o/--output)")
 	cmd.Flags().StringVar(&only, "only", "", "print one part undecorated: "+strings.Join(compileParts, " | "))

@@ -637,7 +637,7 @@ func TestUpSendsFilesAndStartupTimeout(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "app.yaml"), []byte("from disk\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	fusefilePath := filepath.Join(dir, "Fusefile")
+	fusefilePath := filepath.Join(dir, "fuse.yaml")
 	if err := os.WriteFile(fusefilePath, []byte(
 		"version: 1\n"+
 			"startup_timeout: 45s\n"+
