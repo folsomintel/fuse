@@ -397,6 +397,27 @@ func renderUpSummary(e *fuse.EnvironmentInfo) {
 // two of them is resolved deterministically.
 var fusefileNames = []string{"fuse.yaml", "fuse.yml"}
 
+// legacyFusefileNames are the names discovery used to accept. they are no
+// longer read, but finding one means the project predates the rename, so the
+// error says to rename it rather than to scaffold a new file next to it.
+var legacyFusefileNames = []string{"Fusefile", "Fusefile.yaml", "Fusefile.yml", "fusefile.yaml", "fusefile.yml"}
+
+// findLegacyFusefile returns the first legacy-named file in the working
+// directory, or "" when there is none.
+func findLegacyFusefile() string {
+	for _, name := range legacyFusefileNames {
+		if st, err := os.Stat(name); err == nil && !st.IsDir() {
+			return name
+		}
+	}
+	return ""
+}
+
+// legacyFusefileError tells the caller to rename an old-named file.
+func legacyFusefileError(name string) error {
+	return fmt.Errorf("found %s, but fuse now reads fuse.yaml: rename it (mv %s fuse.yaml) or pass -f %s", name, name, name)
+}
+
 // resolveFusefilePath picks the Fusefile path from -f/--file, a positional
 // argument, or the default "fuse.yaml", in that priority order. It never
 // touches the filesystem, so it names a path that need not exist yet: `fuse
@@ -429,6 +450,9 @@ func findFusefilePath(file string, args []string) (string, error) {
 		if st, err := os.Stat(name); err == nil && !st.IsDir() {
 			return name, nil
 		}
+	}
+	if legacy := findLegacyFusefile(); legacy != "" {
+		return "", legacyFusefileError(legacy)
 	}
 	return "", fmt.Errorf("no fuse.yaml in the current directory (looked for %s): run `fuse init` to scaffold one, or pass -f <path>",
 		strings.Join(fusefileNames, ", "))

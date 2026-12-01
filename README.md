@@ -5,7 +5,7 @@
 **Sandboxed microVMs on your own hosts, driven by an API.**
 
 Fuse is a control plane for Firecracker and QEMU microVMs. Register your hosts, describe a
-workload in a `Fusefile`, and Fuse schedules it, boots the VM, and tracks the whole lifecycle
+workload in a `fuse.yaml`, and Fuse schedules it, boots the VM, and tracks the whole lifecycle
 (provision, running, drain, destroy) with snapshots, fork, exec, live event streams, and
 Prometheus metrics. CPU workloads run on Firecracker; GPU workloads run on QEMU hosts with
 whole cards or MIG slices.

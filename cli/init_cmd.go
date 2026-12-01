@@ -190,6 +190,14 @@ func newInitCmd() *cobra.Command {
 			// both are checked before either is written, so a refusal leaves
 			// nothing half-scaffolded.
 			if !force {
+				// with no explicit target, an old-named file means this
+				// project already has a Fusefile: scaffolding fuse.yaml next
+				// to it would make the next `fuse up` boot the starter instead.
+				if file == "" && len(args) == 0 {
+					if legacy := findLegacyFusefile(); legacy != "" {
+						return legacyFusefileError(legacy)
+					}
+				}
 				if err := refuseExisting(path, "a Fusefile"); err != nil {
 					return err
 				}

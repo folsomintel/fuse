@@ -53,6 +53,11 @@ a shortcut for the Fusefile inside it, it aborts with
 `a Fusefile already exists at ./services/api (use --force to overwrite)`
 because the directory itself exists.
 
+Run with no path in a directory that still has a Fusefile under an old name
+(`Fusefile`, `Fusefile.yaml`, `fusefile.yaml` or a `.yml` form), and `init`
+refuses too, saying to rename that file to `fuse.yaml` rather than writing a
+starter next to it.
+
 An existing `.fuseignore` stops it the same way, naming that file instead. Both
 are checked before either is written, so a refusal never leaves you half
 scaffolded.

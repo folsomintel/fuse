@@ -204,3 +204,26 @@ func TestInitRefusesOverwrite(t *testing.T) {
 		t.Fatalf("fusefile.Parse rejected forced scaffold: %v", err)
 	}
 }
+
+// with no explicit target, init in a project that still has an old-named
+// Fusefile refuses instead of writing a starter fuse.yaml next to it.
+func TestInitRefusesNextToALegacyFusefile(t *testing.T) {
+	dir := t.TempDir()
+	cfg := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(filepath.Join(dir, "Fusefile"), []byte("version: 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+
+	_, err := capture(t, func() error {
+		root := newRootCmd()
+		root.SetArgs([]string{"--config", cfg, "init"})
+		return root.Execute()
+	})
+	if err == nil || !strings.Contains(err.Error(), "mv Fusefile fuse.yaml") {
+		t.Fatalf("init err = %v, want a rename hint", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "fuse.yaml")); !os.IsNotExist(err) {
+		t.Errorf("init wrote fuse.yaml next to the legacy Fusefile (stat err %v)", err)
+	}
+}
