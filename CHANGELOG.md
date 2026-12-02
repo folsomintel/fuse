@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.0.0](https://github.com/folsomintel/fuse/compare/v1.5.0...v2.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** the cli only discovers fuse.yaml and fuse.yml. rename an existing Fusefile (mv Fusefile fuse.yaml) or pass it with -f.
+* **cli:** rename the fusefile to fuse.yaml and drop discovery of the old names
+
+### Features
+
+* add --egress-allow on create and fuse environment egress allow ([ed2685f](https://github.com/folsomintel/fuse/commit/ed2685f1181c3bd2973905a76cb741745648e41d))
+* add a replaceable direct egress allowlist to fc-agent ([8202557](https://github.com/folsomintel/fuse/commit/8202557503a358e4da671bc89f0a412ac4cb4a16))
+* add egress allow to all four sdks with a set egress allow call ([7f1ca34](https://github.com/folsomintel/fuse/commit/7f1ca349a663d811d5f2dd7f9f7dccb2804eeb02))
+* add egress.allow on create and a put route that replaces it while the environment runs ([daa1783](https://github.com/folsomintel/fuse/commit/daa178303d9a774e21a6bb1f88cc469c04428ed4))
+* add egress.allow to the fusefile and validate it like the server ([87f32bc](https://github.com/folsomintel/fuse/commit/87f32bc187dfd44a58f755fcf1791f3697edb71c))
+* add the direct egress allowlist to qemu-agent ([4dd5688](https://github.com/folsomintel/fuse/commit/4dd568802beceb3cda4cfa4bab2d1845563193ae))
+* **cli:** rename the fusefile to fuse.yaml and drop discovery of the old names ([4d442ea](https://github.com/folsomintel/fuse/commit/4d442ea5f3121f030c8d8e6090a5cac391174068))
+* egress allowlist in the cli, fusefile and all four sdks ([3c892db](https://github.com/folsomintel/fuse/commit/3c892dbb633b5cd52067aafea33278a8303f4511))
+* normalize and validate the direct egress allowlist in the egress spec ([57bce25](https://github.com/folsomintel/fuse/commit/57bce25b595ed6a6ea6cbcfd8301378db24c9c17))
+* replace a running vm's egress allowlist and persist it on the vm spec ([f34379a](https://github.com/folsomintel/fuse/commit/f34379a7ebdcaef49f902bcfc134d2a01d2613ef))
+* send the egress allowlist to host agents and add a set egress allow client ([00fbe01](https://github.com/folsomintel/fuse/commit/00fbe01d82a2a53fefd547c6750809ee70ec17df))
+
+
+### Bug Fixes
+
+* **cli:** name an old-named fusefile in the not-found error and stop init scaffolding next to it ([c080423](https://github.com/folsomintel/fuse/commit/c08042390fd08fdb18f0fb2288f714072bb9ad3c))
+* **cli:** name an old-named fusefile in the not-found error and stop init scaffolding next to it ([ef72f41](https://github.com/folsomintel/fuse/commit/ef72f41f01162282cd4859972241c709b862d75d))
+
 ## [1.5.0](https://github.com/folsomintel/fuse/compare/v1.4.0...v1.5.0) (2026-11-28)
 
 
