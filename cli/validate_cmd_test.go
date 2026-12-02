@@ -59,7 +59,7 @@ run: ./start.sh
 `
 
 func TestValidateAcceptsValidFusefile(t *testing.T) {
-	path := writeFile(t, t.TempDir(), "Fusefile", validFusefile)
+	path := writeFile(t, t.TempDir(), "fuse.yaml", validFusefile)
 	out, code := runValidate(t, "validate", path)
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0 (stdout: %s)", code, out)
@@ -157,7 +157,7 @@ func TestValidateReportsErrors(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			path := writeFile(t, t.TempDir(), "Fusefile", c.body)
+			path := writeFile(t, t.TempDir(), "fuse.yaml", c.body)
 			out, code := runValidate(t, "validate", path)
 			if code != 1 {
 				t.Fatalf("exit code = %d, want 1 (stdout: %s)", code, out)
@@ -187,7 +187,7 @@ func TestValidateMissingFileExitsTwo(t *testing.T) {
 }
 
 func TestValidateQuietPrintsNothing(t *testing.T) {
-	path := writeFile(t, t.TempDir(), "Fusefile", "version: 2\n")
+	path := writeFile(t, t.TempDir(), "fuse.yaml", "version: 2\n")
 	out, code := runValidate(t, "validate", path, "--quiet")
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1", code)
@@ -198,7 +198,7 @@ func TestValidateQuietPrintsNothing(t *testing.T) {
 }
 
 func TestValidateJSONOutput(t *testing.T) {
-	path := writeFile(t, t.TempDir(), "Fusefile", "version: 2\nresources:\n  memory: nope\n")
+	path := writeFile(t, t.TempDir(), "fuse.yaml", "version: 2\nresources:\n  memory: nope\n")
 	out, code := runValidate(t, "-o", "json", "validate", path)
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1", code)
@@ -222,7 +222,7 @@ func TestValidateJSONOutput(t *testing.T) {
 }
 
 func TestValidateJSONValidReportsRequiredSecrets(t *testing.T) {
-	path := writeFile(t, t.TempDir(), "Fusefile", validFusefile)
+	path := writeFile(t, t.TempDir(), "fuse.yaml", validFusefile)
 	out, code := runValidate(t, "-o", "json", "validate", path)
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0 (%s)", code, out)
@@ -242,7 +242,7 @@ func TestValidateJSONValidReportsRequiredSecrets(t *testing.T) {
 // a missing secret is informational by default so validate can run where no
 // secrets exist, and an error only under --check-secrets.
 func TestValidateCheckSecrets(t *testing.T) {
-	path := writeFile(t, t.TempDir(), "Fusefile", validFusefile)
+	path := writeFile(t, t.TempDir(), "fuse.yaml", validFusefile)
 
 	if _, code := runValidate(t, "validate", path); code != 0 {
 		t.Errorf("without --check-secrets: exit code = %d, want 0", code)
@@ -261,11 +261,11 @@ func TestValidateCheckSecrets(t *testing.T) {
 	}
 }
 
-// -f, the positional argument, and the ./Fusefile default resolve the same way
+// -f, the positional argument, and the ./fuse.yaml default resolve the same way
 // they do for `up` and `init`.
 func TestValidateResolvesDefaultPath(t *testing.T) {
 	dir := t.TempDir()
-	writeFile(t, dir, "Fusefile", validFusefile)
+	writeFile(t, dir, "fuse.yaml", validFusefile)
 
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -279,7 +279,7 @@ func TestValidateResolvesDefaultPath(t *testing.T) {
 	if _, code := runValidate(t, "validate"); code != 0 {
 		t.Errorf("default path: exit code = %d, want 0", code)
 	}
-	if _, code := runValidate(t, "validate", "-f", "Fusefile"); code != 0 {
+	if _, code := runValidate(t, "validate", "-f", "fuse.yaml"); code != 0 {
 		t.Errorf("-f: exit code = %d, want 0", code)
 	}
 }
@@ -287,7 +287,7 @@ func TestValidateResolvesDefaultPath(t *testing.T) {
 // validate runs before `fuse connect`, so an absent config file is not an error.
 func TestValidateWorksWithoutConfig(t *testing.T) {
 	dir := t.TempDir()
-	path := writeFile(t, dir, "Fusefile", validFusefile)
+	path := writeFile(t, dir, "fuse.yaml", validFusefile)
 
 	app.exitCode = 0
 	_, err := capture(t, func() error {

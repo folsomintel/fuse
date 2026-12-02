@@ -1,6 +1,6 @@
 {
   "file_types": {
-    "YAML": ["Fusefile", "Fusefile.*", "*.fuse"]
+    "YAML": ["*.fuse"]
   },
   "lsp": {
     "yaml-language-server": {
@@ -8,8 +8,9 @@
         "yaml": {
           "schemas": {
             "https://raw.githubusercontent.com/folsomintel/fuse/main/schema/fusefile-v1.json": [
-              "Fusefile",
-              "Fusefile.*",
+              "fuse.yaml",
+              "fuse.yml",
+              "fuse.*.yaml",
               "*.fuse"
             ]
           }

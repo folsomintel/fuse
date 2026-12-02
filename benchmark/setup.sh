@@ -240,7 +240,7 @@ if [ "${BENCH_SKIP_RUN:-}" = "1" ]; then
   log "BENCH_SKIP_RUN=1: host is ready, skipping runs"
 else
   BENCH="$REPO_DIR/benchmark/vm-bench.sh"
-  FUSEFILE="$REPO_DIR/benchmark/Fusefile.bench"
+  FUSEFILE="$REPO_DIR/benchmark/fuse.bench.yaml"
   # smoke first: the same script at N=1 must create, fork and destroy cleanly
   # before the full run is worth its time.
   N=1 FUSEFILE="$FUSEFILE" OUT="$RES/smoke" bash "$BENCH" | tee "$RES/smoke.md" || die "smoke run failed; see $RES/smoke.md and $RES/smoke/err.log"
@@ -255,7 +255,7 @@ echo
 echo "======================================================================"
 echo " fuse benchmark host ready"
 echo "   results : $RES"
-echo "   rerun   : N=20 FUSEFILE=$REPO_DIR/benchmark/Fusefile.bench bash $REPO_DIR/benchmark/vm-bench.sh"
+echo "   rerun   : N=20 FUSEFILE=$REPO_DIR/benchmark/fuse.bench.yaml bash $REPO_DIR/benchmark/vm-bench.sh"
 echo "   density : SMOKE=1 bash $REPO_DIR/benchmark/density/ramp.sh   (also churn.sh, fork-fanout/fanout.sh; drop SMOKE for the full run)"
 echo "   laptop  : fuse connect http://${PUBLIC_HOST:-<this-box>}:8080 --token <ORCH_AUTH_TOKEN from /etc/default/orchestrator>"
 echo "======================================================================"

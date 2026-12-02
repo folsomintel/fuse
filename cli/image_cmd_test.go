@@ -64,7 +64,7 @@ func runUpFrom(t *testing.T, srv *imageServer) error {
 	t.Cleanup(func() { imagePollInterval = prev })
 	ts := httptest.NewServer(srv)
 	defer ts.Close()
-	path := filepath.Join(t.TempDir(), "Fusefile")
+	path := filepath.Join(t.TempDir(), "fuse.yaml")
 	src := "version: 1\nfrom: ubuntu:24.04\nplacement:\n  host: fc-1\nresources:\n  region: eu-west\nrun: ./start.sh\n"
 	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 		t.Fatal(err)

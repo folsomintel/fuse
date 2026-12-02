@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # fork fan-out: n = 1..max children of one heavy live vm.
 #
-# one parent boots from Fusefile.heavy and dirties HEAVY_MB of guest memory.
+# one parent boots from fuse.heavy.yaml and dirties HEAVY_MB of guest memory.
 # for each n in LEVELS, n children are forked at once from one seed snapshot;
 # per child it records the fork call, and the time from the level's start to
 # the first exec that succeeds. per level it records host memory before and
@@ -33,7 +33,7 @@ scale HEAVY_MB 64 1536
 SEED="${SEED:-disk}"
 MEM_FLOOR_PCT="${MEM_FLOOR_PCT:-10}"
 ERR_LIMIT="${ERR_LIMIT:-0.05}"
-PARENT_FUSEFILE="${PARENT_FUSEFILE:-$(dirname "$0")/Fusefile.heavy}"
+PARENT_FUSEFILE="${PARENT_FUSEFILE:-$(dirname "$0")/fuse.heavy.yaml}"
 OUT="${OUT:-$(default_out fork-fanout)}"
 RUN="fanout$(date +%s)"
 

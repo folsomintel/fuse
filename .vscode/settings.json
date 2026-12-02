@@ -1,20 +1,19 @@
 {
-  // a Fusefile has no extension, so nothing detects it as YAML on its own.
-  // these three patterns cover ./Fusefile, the Fusefile.<variant> style used
-  // in docs/fusefiles/, and the explicit *.fuse escape hatch.
+  // fuse.yaml is detected as YAML by its extension; *.fuse is the explicit
+  // escape hatch and needs an association.
   "files.associations": {
-    "Fusefile": "yaml",
-    "Fusefile.*": "yaml",
     "*.fuse": "yaml"
   },
 
   // completion and inline validation, for Fusefiles that lack the
   // yaml-language-server modeline that `fuse init` writes. requires the
-  // redhat.vscode-yaml extension (see extensions.json).
+  // redhat.vscode-yaml extension (see extensions.json). fuse.*.yaml covers
+  // the variant style used in docs/fusefiles/.
   "yaml.schemas": {
     "https://raw.githubusercontent.com/folsomintel/fuse/main/schema/fusefile-v1.json": [
-      "Fusefile",
-      "Fusefile.*",
+      "fuse.yaml",
+      "fuse.yml",
+      "fuse.*.yaml",
       "*.fuse"
     ]
   }

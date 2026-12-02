@@ -110,9 +110,9 @@ up() {
 # ---------------------------------------------------------------------------
 head_ "setup"
 ENV=""; ALLOW=""; NODESTROY=""
-up gates Fusefile.hitl-exec && ENV="$UP_ID"
-up allow Fusefile.hitl-exec-allowlist && ALLOW="$UP_ID"
-up nodestroy Fusefile.hitl-exec-nodestroy keep && NODESTROY="$UP_ID"
+up gates fuse.hitl-exec.yaml && ENV="$UP_ID"
+up allow fuse.hitl-exec-allowlist.yaml && ALLOW="$UP_ID"
+up nodestroy fuse.hitl-exec-nodestroy.yaml keep && NODESTROY="$UP_ID"
 if [ -n "$ENV" ]; then
   read -r INV_ID INVITE < <("$FUSE" -o json hitl invite "$ENV" --scopes decide --ttl 30m --actor alice 2>/dev/null |
     python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["id"], d["key"])') || true

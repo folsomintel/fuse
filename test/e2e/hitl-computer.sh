@@ -26,9 +26,9 @@ DECIDER_PORT="${DECIDER_PORT:-18913}"
 DECIDER_URL="${DECIDER_URL:-http://127.0.0.1:$DECIDER_PORT}"
 DECIDE_KEY="e2e-decide-$$-$(date +%s)"
 WORK="$(mktemp -d)"
-FF="$WORK/Fusefile"
+FF="$WORK/fuse.yaml"
 sed -e "s|__DECIDER_URL__|$DECIDER_URL/decide|" -e "s|__SLOW_URL__|$DECIDER_URL/slow|" \
-  "$HERE/fusefiles/Fusefile.hitl-computer" >"$FF"
+  "$HERE/fusefiles/fuse.hitl-computer.yaml" >"$FF"
 
 PASS=0; FAIL=0; SKIP=0
 FAILED_CASES=()

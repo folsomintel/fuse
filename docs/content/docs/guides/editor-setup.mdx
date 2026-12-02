@@ -5,26 +5,24 @@ sidebar:
 description: Syntax highlighting, completion, and inline validation for Fusefiles
 ---
 
-A Fusefile is YAML, but it is named `Fusefile` with no extension. Editors
-detect file types by extension, so out of the box you get a plain, unhighlighted
-buffer, and the [JSON Schema](/docs/concepts/fusefile#editor-support) never
-loads even though `fuse init` writes the modeline for it.
+A Fusefile is a YAML file named `fuse.yaml`, so every editor highlights it out of
+the box. What an editor does not know on its own is which
+[JSON Schema](/docs/concepts/fusefile#editor-support) applies, so you get no
+completion or inline validation for a Fusefile that lacks the modeline
+`fuse init` writes. Binding the schema to the filename fixes that.
 
-One line of config per editor fixes both at once: tell it that `Fusefile` is
-YAML, and everything else follows.
+## What to bind
 
-## What to associate
+| Pattern       | Matches                                                       |
+| ------------- | ------------------------------------------------------------- |
+| `fuse.yaml`   | the default file `fuse up` looks for in the current directory |
+| `fuse.yml`    | the other name `fuse up` discovers                            |
+| `fuse.*.yaml` | variants like `fuse.gpu.yaml` or `fuse.ci.yaml`               |
+| `*.fuse`      | an explicit extension, if you prefer one                      |
 
-Three patterns cover every Fusefile you are likely to open:
-
-| Pattern      | Matches                                                       |
-| ------------ | ------------------------------------------------------------- |
-| `Fusefile`   | the default file `fuse up` looks for in the current directory |
-| `Fusefile.*` | variants like `Fusefile.gpu` or `Fusefile.ci`                 |
-| `*.fuse`     | an explicit extension, if you prefer one                      |
-
-The CLI only resolves `./Fusefile` by default; the other two are naming
-conventions, and you point `fuse up -f` at them explicitly.
+The CLI only discovers `./fuse.yaml` and `./fuse.yml`; the other two are naming
+conventions, and you point `fuse up -f` at them explicitly. A `*.fuse` file
+also needs a YAML file association, since its extension is not `.yaml`.
 
 ## VS Code
 
@@ -36,21 +34,20 @@ then add this to your user `settings.json` (or the workspace's
 ```json
 {
   "files.associations": {
-    "Fusefile": "yaml",
-    "Fusefile.*": "yaml",
     "*.fuse": "yaml"
   },
   "yaml.schemas": {
     "https://raw.githubusercontent.com/folsomintel/fuse/main/schema/fusefile-v1.json": [
-      "Fusefile",
-      "Fusefile.*",
+      "fuse.yaml",
+      "fuse.yml",
+      "fuse.*.yaml",
       "*.fuse"
     ]
   }
 }
 ```
 
-`files.associations` gets you highlighting. `yaml.schemas` gets you completion,
+`files.associations` is only needed for `*.fuse`. `yaml.schemas` gets you completion,
 hover docs, and red squiggles on invalid fields, and it works even for
 Fusefiles that predate the modeline `fuse init` now writes.
 
@@ -62,7 +59,7 @@ to `~/.config/zed/settings.json`, or to `.zed/settings.json` in the repo:
 ```json
 {
   "file_types": {
-    "YAML": ["Fusefile", "Fusefile.*", "*.fuse"]
+    "YAML": ["*.fuse"]
   },
   "lsp": {
     "yaml-language-server": {
@@ -70,8 +67,9 @@ to `~/.config/zed/settings.json`, or to `.zed/settings.json` in the repo:
         "yaml": {
           "schemas": {
             "https://raw.githubusercontent.com/folsomintel/fuse/main/schema/fusefile-v1.json": [
-              "Fusefile",
-              "Fusefile.*",
+              "fuse.yaml",
+              "fuse.yml",
+              "fuse.*.yaml",
               "*.fuse"
             ]
           }
@@ -84,18 +82,16 @@ to `~/.config/zed/settings.json`, or to `.zed/settings.json` in the repo:
 
 ## Neovim
 
-Filetype detection goes in your config as a `vim.filetype.add` call:
+`fuse.yaml` is detected as YAML already. For `*.fuse`, add:
 
 ```lua
 vim.filetype.add({
-  filename = { ["Fusefile"] = "yaml" },
-  pattern = { ["Fusefile%..*"] = "yaml" },
   extension = { fuse = "yaml" },
 })
 ```
 
-That alone gives you highlighting, and the modeline in a scaffolded Fusefile is
-enough for `yamlls` to pick up the schema. To bind the schema by filename
+The modeline in a scaffolded Fusefile is enough for `yamlls` to pick up the
+schema. To bind the schema by filename
 instead, so it applies to Fusefiles without a modeline:
 
 ```lua
@@ -104,8 +100,9 @@ require("lspconfig").yamlls.setup({
     yaml = {
       schemas = {
         ["https://raw.githubusercontent.com/folsomintel/fuse/main/schema/fusefile-v1.json"] = {
-          "Fusefile",
-          "Fusefile.*",
+          "fuse.yaml",
+          "fuse.yml",
+          "fuse.*.yaml",
           "*.fuse",
         },
       },
@@ -116,19 +113,22 @@ require("lspconfig").yamlls.setup({
 
 ## Vim
 
+Only `*.fuse` needs a rule:
+
 ```vim
-autocmd BufNewFile,BufRead Fusefile,Fusefile.*,*.fuse setfiletype yaml
+autocmd BufNewFile,BufRead *.fuse setfiletype yaml
 ```
 
 ## Helix
 
-In `~/.config/helix/languages.toml`. Note that `file-types` replaces the
-built-in list rather than extending it, so keep `yaml` and `yml`:
+`fuse.yaml` is detected already. For `*.fuse`, in
+`~/.config/helix/languages.toml` (`file-types` replaces the built-in list rather
+than extending it, so keep `yaml` and `yml`):
 
 ```toml
 [[language]]
 name = "yaml"
-file-types = ["yaml", "yml", "fuse", { glob = "Fusefile" }, { glob = "Fusefile.*" }]
+file-types = ["yaml", "yml", "fuse"]
 ```
 
 Helix uses `yaml-language-server` for YAML, so the modeline supplies the schema
@@ -136,35 +136,31 @@ once the file is detected.
 
 ## JetBrains IDEs
 
-**Settings → Editor → File Types → YAML**, and add `Fusefile`, `Fusefile.*`,
-and `*.fuse` to the registered patterns. The bundled YAML support reads the
+`fuse.yaml` is detected already. For `*.fuse`, add it under
+**Settings → Editor → File Types → YAML**. The bundled YAML support reads the
 modeline for schema validation.
 
 ## Emacs
 
+Only `*.fuse` needs a rule:
+
 ```elisp
-(add-to-list 'auto-mode-alist '("/Fusefile\\(\\..*\\)?\\'" . yaml-mode))
 (add-to-list 'auto-mode-alist '("\\.fuse\\'" . yaml-mode))
 ```
 
 ## Terminal
 
-For [`bat`](https://github.com/sharkdp/bat), add these to
-`~/.config/bat/config`:
+[`bat`](https://github.com/sharkdp/bat) and GitHub highlight `fuse.yaml`
+without any config. For `*.fuse`, add this to `~/.config/bat/config`:
 
 ```
---map-syntax "Fusefile:YAML"
---map-syntax "Fusefile.*:YAML"
 --map-syntax "*.fuse:YAML"
 ```
 
-For GitHub's web view and diffs, a `.gitattributes` in the repo holding your
-Fusefiles does the same job:
+and this to a `.gitattributes` in the repo:
 
 ```
-Fusefile    linguist-language=YAML
-Fusefile.*  linguist-language=YAML
-*.fuse      linguist-language=YAML
+*.fuse  linguist-language=YAML
 ```
 
 ## Checking it worked

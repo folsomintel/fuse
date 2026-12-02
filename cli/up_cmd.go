@@ -66,7 +66,7 @@ func newUpCmd() *cobra.Command {
 				return fmt.Errorf("%s: %w", path, err)
 			}
 			// `files` entries name sources relative to the Fusefile, not the
-			// working directory, so `fuse up -f ../other/Fusefile` reads the
+			// working directory, so `fuse up -f ../other/fuse.yaml` reads the
 			// same files it would from that directory.
 			if err := fusefile.ResolveFiles(f, filepath.Dir(path)); err != nil {
 				return fmt.Errorf("%s: %w", path, err)
@@ -325,7 +325,7 @@ func newUpCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./Fusefile, or the positional path)")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "path to the Fusefile (default: ./fuse.yaml, or the positional path)")
 	cmd.Flags().StringArrayVar(&secrets, "secret", nil, "secret as key=value (repeatable, overrides --secrets-file)")
 	cmd.Flags().StringVar(&secretsFile, "secrets-file", "", "path to a file of KEY=VALUE secret lines")
 	cmd.Flags().BoolVar(&allowEmptySecrets, "allow-empty-secrets", false, "treat an empty value as satisfying a required secret")
@@ -395,10 +395,31 @@ func renderUpSummary(e *fuse.EnvironmentInfo) {
 // in the working directory when neither -f/--file nor a positional path names
 // one, in priority order. The first that exists wins, so a directory holding
 // two of them is resolved deterministically.
-var fusefileNames = []string{"Fusefile", "Fusefile.yaml", "Fusefile.yml", "fusefile.yaml", "fusefile.yml"}
+var fusefileNames = []string{"fuse.yaml", "fuse.yml"}
+
+// legacyFusefileNames are the names discovery used to accept. they are no
+// longer read, but finding one means the project predates the rename, so the
+// error says to rename it rather than to scaffold a new file next to it.
+var legacyFusefileNames = []string{"Fusefile", "Fusefile.yaml", "Fusefile.yml", "fusefile.yaml", "fusefile.yml"}
+
+// findLegacyFusefile returns the first legacy-named file in the working
+// directory, or "" when there is none.
+func findLegacyFusefile() string {
+	for _, name := range legacyFusefileNames {
+		if st, err := os.Stat(name); err == nil && !st.IsDir() {
+			return name
+		}
+	}
+	return ""
+}
+
+// legacyFusefileError tells the caller to rename an old-named file.
+func legacyFusefileError(name string) error {
+	return fmt.Errorf("found %s, but fuse now reads fuse.yaml: rename it (mv %s fuse.yaml) or pass -f %s", name, name, name)
+}
 
 // resolveFusefilePath picks the Fusefile path from -f/--file, a positional
-// argument, or the default "Fusefile", in that priority order. It never
+// argument, or the default "fuse.yaml", in that priority order. It never
 // touches the filesystem, so it names a path that need not exist yet: `fuse
 // init` uses it to pick a write target. Commands that read a Fusefile want
 // findFusefilePath instead.
@@ -416,8 +437,8 @@ func resolveFusefilePath(file string, args []string) string {
 // positional path is returned as given, so a typo is reported against the name
 // the caller typed rather than against a default. With neither, every name in
 // fusefileNames is tried in the working directory and the not-found error
-// names all of them, since "no such file or directory: Fusefile" does not say
-// that Fusefile.yaml would also have worked.
+// names all of them, since "no such file or directory: fuse.yaml" does not say
+// that fuse.yml would also have worked.
 func findFusefilePath(file string, args []string) (string, error) {
 	if file != "" {
 		return file, nil
@@ -430,7 +451,10 @@ func findFusefilePath(file string, args []string) (string, error) {
 			return name, nil
 		}
 	}
-	return "", fmt.Errorf("no Fusefile in the current directory (looked for %s): run `fuse init` to scaffold one, or pass -f <path>",
+	if legacy := findLegacyFusefile(); legacy != "" {
+		return "", legacyFusefileError(legacy)
+	}
+	return "", fmt.Errorf("no fuse.yaml in the current directory (looked for %s): run `fuse init` to scaffold one, or pass -f <path>",
 		strings.Join(fusefileNames, ", "))
 }
 

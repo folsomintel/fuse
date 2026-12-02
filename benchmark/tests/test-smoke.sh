@@ -78,7 +78,7 @@ has "stop: errors" "$TMP/exec-fail/summary.md" "ramp stops on errors"
 # vm-bench.sh (the setup.sh smoke and baseline): every env it times is destroyed
 echo "== vm-bench"
 vms_before=$(find "$FC_STATE_DIR/vms" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
-if N=1 FUSEFILE="$BENCH/Fusefile.bench" OUT="$TMP/vm-bench" bash "$BENCH/vm-bench.sh" > "$TMP/vm-bench.log" 2>&1; then
+if N=1 FUSEFILE="$BENCH/fuse.bench.yaml" OUT="$TMP/vm-bench" bash "$BENCH/vm-bench.sh" > "$TMP/vm-bench.log" 2>&1; then
   pass "exit 0"
 else
   fail "vm-bench exit (log: $(cat "$TMP/vm-bench.log"))"

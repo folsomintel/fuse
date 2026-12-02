@@ -1,5 +1,3 @@
-# a Fusefile is YAML with no extension, so linguist cannot detect it. this
-# gets it highlighted in GitHub's blob view and diffs.
-Fusefile    linguist-language=YAML
-Fusefile.*  linguist-language=YAML
+# fuse.yaml is detected by its extension; a *.fuse file is YAML too but
+# linguist cannot tell, so this gets it highlighted in GitHub's blob view.
 *.fuse      linguist-language=YAML

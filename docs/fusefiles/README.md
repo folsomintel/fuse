@@ -13,7 +13,7 @@ and [`fuse build`](/reference/cli/build).
 
 | File | Scenario |
 | --- | --- |
-| `Fusefile.cpu` | CPU-only baseline — scheduling, boot, startup script. |
-| `Fusefile.gpu-whole` | Whole-device GPU passthrough (vfio). |
-| `Fusefile.gpu-mig` | Fractional GPU via MIG profile (`1g.10gb`). |
-| `Fusefile.services` | Services + secrets — manifest compilation and piping. |
+| `fuse.cpu.yaml` | CPU-only baseline — scheduling, boot, startup script. |
+| `fuse.gpu-whole.yaml` | Whole-device GPU passthrough (vfio). |
+| `fuse.gpu-mig.yaml` | Fractional GPU via MIG profile (`1g.10gb`). |
+| `fuse.services.yaml` | Services + secrets — manifest compilation and piping. |

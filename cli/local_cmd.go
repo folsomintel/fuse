@@ -370,7 +370,7 @@ func connectLocal(ctx context.Context, s *localState, baseURL, agentURL string) 
 		return err
 	}
 	successf("connected: context %q -> %s", localContextName, baseURL)
-	infof("try: fuse quickstart, or fuse up in a project with a Fusefile")
+	infof("try: fuse quickstart, or fuse up in a project with a fuse.yaml")
 	return nil
 }
 

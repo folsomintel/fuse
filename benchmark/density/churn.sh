@@ -30,7 +30,7 @@ HOLD="${HOLD:-0}"
 MAX_INFLIGHT="${MAX_INFLIGHT:-500}"
 export KNEE_FACTOR="${KNEE_FACTOR:-2}" ERR_LIMIT="${ERR_LIMIT:-0.01}"
 STOP_AT_KNEE="${STOP_AT_KNEE:-1}"
-FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/Fusefile.bench}"
+FUSEFILE="${FUSEFILE:-$BENCH_LIB_DIR/fuse.bench.yaml}"
 OUT="${OUT:-$(default_out density-churn)}"
 RUN="churn$(date +%s)"
 

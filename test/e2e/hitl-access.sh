@@ -32,8 +32,8 @@ HOOK_URL="${HOOK_URL:-http://127.0.0.1:$HOOK_PORT/}"
 HOOK_SECRET="e2e-hook-secret-$$"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
-FF="$WORK/Fusefile"
-sed "s|__HOOK_URL__|$HOOK_URL|" "$HERE/fusefiles/Fusefile.hitl-access" >"$FF"
+FF="$WORK/fuse.yaml"
+sed "s|__HOOK_URL__|$HOOK_URL|" "$HERE/fusefiles/fuse.hitl-access.yaml" >"$FF"
 
 PASS=0; FAIL=0; SKIP=0
 FAILED_CASES=()

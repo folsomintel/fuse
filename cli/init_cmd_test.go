@@ -12,7 +12,7 @@ import (
 
 func TestInitWritesParseableFusefile(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	cfg := filepath.Join(dir, "config.yaml")
 
 	_, err := capture(t, func() error {
@@ -106,7 +106,7 @@ func TestInitWritesAUsableFuseignore(t *testing.T) {
 
 	_, err := capture(t, func() error {
 		root := newRootCmd()
-		root.SetArgs([]string{"--config", cfg, "init", "-f", filepath.Join(dir, "Fusefile")})
+		root.SetArgs([]string{"--config", cfg, "init", "-f", filepath.Join(dir, "fuse.yaml")})
 		return root.Execute()
 	})
 	if err != nil {
@@ -136,7 +136,7 @@ func TestInitWritesAUsableFuseignore(t *testing.T) {
 func TestInitRefusesToOverwriteTheFuseignore(t *testing.T) {
 	dir := t.TempDir()
 	cfg := filepath.Join(dir, "config.yaml")
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 
 	sentinel := "*.log\n"
 	if err := os.WriteFile(filepath.Join(dir, fuseignoreName), []byte(sentinel), 0o644); err != nil {
@@ -164,7 +164,7 @@ func TestInitRefusesToOverwriteTheFuseignore(t *testing.T) {
 
 func TestInitRefusesOverwrite(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "Fusefile")
+	target := filepath.Join(dir, "fuse.yaml")
 	cfg := filepath.Join(dir, "config.yaml")
 
 	sentinel := "# sentinel, do not touch\n"
@@ -202,5 +202,28 @@ func TestInitRefusesOverwrite(t *testing.T) {
 	}
 	if _, err := fusefile.Parse(data2); err != nil {
 		t.Fatalf("fusefile.Parse rejected forced scaffold: %v", err)
+	}
+}
+
+// with no explicit target, init in a project that still has an old-named
+// Fusefile refuses instead of writing a starter fuse.yaml next to it.
+func TestInitRefusesNextToALegacyFusefile(t *testing.T) {
+	dir := t.TempDir()
+	cfg := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(filepath.Join(dir, "Fusefile"), []byte("version: 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+
+	_, err := capture(t, func() error {
+		root := newRootCmd()
+		root.SetArgs([]string{"--config", cfg, "init"})
+		return root.Execute()
+	})
+	if err == nil || !strings.Contains(err.Error(), "mv Fusefile fuse.yaml") {
+		t.Fatalf("init err = %v, want a rename hint", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "fuse.yaml")); !os.IsNotExist(err) {
+		t.Errorf("init wrote fuse.yaml next to the legacy Fusefile (stat err %v)", err)
 	}
 }

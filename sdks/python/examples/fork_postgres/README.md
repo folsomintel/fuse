@@ -10,7 +10,7 @@ This is the example for #427 (epic #425). It needs the live `--count` fork from
 
 ## Files
 
-- `Fusefile`: Postgres 15 on Debian 12 with `pgbench -i -s 550` loaded (about
+- `fuse.yaml`: Postgres 15 on Debian 12 with `pgbench -i -s 550` loaded (about
   8 GiB of table and index) and `pg-warm`, which reads the whole dataset into
   `shared_buffers`.
 - `fork_postgres.py`: the driver (python SDK).
