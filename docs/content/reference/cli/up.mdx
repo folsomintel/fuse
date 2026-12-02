@@ -169,7 +169,9 @@ fuse.yaml   fuse.yml
 ```
 
 If neither is there, the error names both rather than reporting a
-failed open of one. Discovery does not walk up to a parent directory: one
+failed open of one. A file under a name older releases read (`Fusefile`,
+`Fusefile.yaml`, `fusefile.yaml` and their `.yml` forms) is not read, but the
+error names it and says to rename it to `fuse.yaml` or pass it with `-f`. Discovery does not walk up to a parent directory: one
 level too deep, pass `-f`.
 
 Both `-f` and the positional argument name the **file** itself, neither

@@ -13,7 +13,7 @@
 # exits non-zero if any create, fork or destroy failed.
 #
 #   N=20 bash vm-bench.sh                 # 20 iterations each (default 10)
-#   FUSEFILE=/path/to/Fusefile bash vm-bench.sh
+#   FUSEFILE=/path/to/fuse.yaml bash vm-bench.sh
 #   FROM_BUILD=snap-...  bash vm-bench.sh # also benchmark warm boot from this build snapshot
 set -uo pipefail
 # shellcheck source=benchmark/lib.sh

@@ -803,13 +803,17 @@ func TestFindFusefilePath(t *testing.T) {
 
 	// the old extensionless name is no longer discovered: it has to be
 	// renamed or passed with -f.
-	t.Run("ignores the old Fusefile name", func(t *testing.T) {
+	t.Run("ignores the old Fusefile name and says to rename it", func(t *testing.T) {
 		dir := t.TempDir()
 		writeFile(t, dir, "Fusefile", "version: 1\nrun: ./start.sh\n")
 		t.Chdir(dir)
 
-		if got, err := findFusefilePath("", nil); err == nil {
+		got, err := findFusefilePath("", nil)
+		if err == nil {
 			t.Fatalf("findFusefilePath = %q, want an error", got)
+		}
+		if !strings.Contains(err.Error(), "mv Fusefile fuse.yaml") || strings.Contains(err.Error(), "fuse init") {
+			t.Errorf("error should say to rename, not to run fuse init: %v", err)
 		}
 	})
 
