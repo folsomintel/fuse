@@ -1609,6 +1609,7 @@ type VMMutation struct {
 	appendegress             json.RawMessage
 	huge_pages               *bool
 	shared_mem_seed          *string
+	vulkan                   *bool
 	hitl                     *json.RawMessage
 	appendhitl               json.RawMessage
 	ancestors                *json.RawMessage
@@ -2852,6 +2853,42 @@ func (m *VMMutation) ResetSharedMemSeed() {
 	m.shared_mem_seed = nil
 }
 
+// SetVulkan sets the "vulkan" field.
+func (m *VMMutation) SetVulkan(b bool) {
+	m.vulkan = &b
+}
+
+// Vulkan returns the value of the "vulkan" field in the mutation.
+func (m *VMMutation) Vulkan() (r bool, exists bool) {
+	v := m.vulkan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVulkan returns the old "vulkan" field's value of the VM entity.
+// If the VM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VMMutation) OldVulkan(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVulkan is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVulkan requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVulkan: %w", err)
+	}
+	return oldValue.Vulkan, nil
+}
+
+// ResetVulkan resets all changes to the "vulkan" field.
+func (m *VMMutation) ResetVulkan() {
+	m.vulkan = nil
+}
+
 // SetHitl sets the "hitl" field.
 func (m *VMMutation) SetHitl(jm json.RawMessage) {
 	m.hitl = &jm
@@ -3137,7 +3174,7 @@ func (m *VMMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *VMMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.host_id != nil {
 		fields = append(fields, vm.FieldHostID)
 	}
@@ -3210,6 +3247,9 @@ func (m *VMMutation) Fields() []string {
 	if m.shared_mem_seed != nil {
 		fields = append(fields, vm.FieldSharedMemSeed)
 	}
+	if m.vulkan != nil {
+		fields = append(fields, vm.FieldVulkan)
+	}
 	if m.hitl != nil {
 		fields = append(fields, vm.FieldHitl)
 	}
@@ -3281,6 +3321,8 @@ func (m *VMMutation) Field(name string) (ent.Value, bool) {
 		return m.HugePages()
 	case vm.FieldSharedMemSeed:
 		return m.SharedMemSeed()
+	case vm.FieldVulkan:
+		return m.Vulkan()
 	case vm.FieldHitl:
 		return m.Hitl()
 	case vm.FieldAncestors:
@@ -3348,6 +3390,8 @@ func (m *VMMutation) OldField(ctx context.Context, name string) (ent.Value, erro
 		return m.OldHugePages(ctx)
 	case vm.FieldSharedMemSeed:
 		return m.OldSharedMemSeed(ctx)
+	case vm.FieldVulkan:
+		return m.OldVulkan(ctx)
 	case vm.FieldHitl:
 		return m.OldHitl(ctx)
 	case vm.FieldAncestors:
@@ -3534,6 +3578,13 @@ func (m *VMMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSharedMemSeed(v)
+		return nil
+	case vm.FieldVulkan:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVulkan(v)
 		return nil
 	case vm.FieldHitl:
 		v, ok := value.(json.RawMessage)
@@ -3822,6 +3873,9 @@ func (m *VMMutation) ResetField(name string) error {
 		return nil
 	case vm.FieldSharedMemSeed:
 		m.ResetSharedMemSeed()
+		return nil
+	case vm.FieldVulkan:
+		m.ResetVulkan()
 		return nil
 	case vm.FieldHitl:
 		m.ResetHitl()

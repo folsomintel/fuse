@@ -250,6 +250,9 @@ func (h *Handler) validateBuild(req CreateBuildRequest) error {
 	if req.Spec.GPUs > 0 || req.Spec.GPUKind != "" || req.Spec.GPUProfile != "" {
 		return errors.New("spec: gpu builds are not supported, a gpu host cannot snapshot")
 	}
+	if req.Spec.Vulkan {
+		return errors.New("spec: vulkan builds are not supported, a qemu host cannot snapshot")
+	}
 	if err := validatePlacementSpec(req.Spec); err != nil {
 		return err
 	}

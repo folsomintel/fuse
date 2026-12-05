@@ -42,6 +42,7 @@ type ResourceSpec struct {
 	GPUs       int32
 	GPUKind    string
 	GPUProfile string
+	Vulkan     bool
 	// HostID pins the environment to an exact host id (placement.host).
 	HostID string
 	// Labels are the placement label selectors (placement.labels); every
@@ -579,6 +580,11 @@ func Compile(f *Fusefile) (*Compiled, error) {
 		}
 	}
 
+	if f.Resources.Vulkan && f.Resources.GPUProfile != "" {
+		errs = append(errs, fmt.Errorf(
+			"resources.vulkan: not allowed with resources.gpu_profile (mig instances are compute only)"))
+	}
+
 	// sorted for a deterministic error order when multiple services are invalid.
 	serviceNames := make([]string, 0, len(f.Services))
 	for name := range f.Services {
@@ -620,6 +626,7 @@ func Compile(f *Fusefile) (*Compiled, error) {
 			GPUs:               int32(f.Resources.GPU),
 			GPUKind:            f.Resources.GPUKind,
 			GPUProfile:         strings.ToLower(f.Resources.GPUProfile),
+			Vulkan:             f.Resources.Vulkan,
 			HostID:             f.Placement.Host,
 			Labels:             compileLabels(f.Placement.Labels),
 		},

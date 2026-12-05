@@ -104,6 +104,7 @@ func (p *Provider) Create(ctx context.Context, spec orchestrator.Spec) (orchestr
 		GPUs:             spec.GPUs,
 		GPUKind:          spec.GPUKind,
 		GPUProfile:       spec.GPUProfile,
+		Vulkan:           spec.Vulkan,
 		MIGInstanceUUIDs: spec.MIGInstanceUUIDs,
 		Egress:           egressWireFor(spec),
 	}
@@ -225,6 +226,7 @@ func (p *Provider) Capacity(ctx context.Context) (orchestrator.HostCapacity, err
 		GPUDevices:   resp.GPUDevices,
 		MIGProfiles:  resp.MIGProfiles,
 		MIGInstances: resp.MIGInstances,
+		Venus:        resp.Venus,
 	}, nil
 }
 
@@ -401,6 +403,9 @@ type createVMRequest struct {
 	// agent allocates mdev devices of this profile and attaches them via
 	// vfio-pci sysfsdev (decision D5).
 	GPUProfile string `json:"gpu_profile,omitempty"`
+	// Vulkan asks the agent for a vulkan guest: with no gpus it adds a
+	// venus virtio-gpu device, with gpus the guest uses the nvidia driver.
+	Vulkan bool `json:"vulkan,omitempty"`
 	// MIGInstanceUUIDs are the concrete MIG instance uuids the orchestrator's
 	// per-instance scheduler chose for this VM. when set, the agent binds
 	// exactly these (validating them against its inventory) instead of
@@ -462,6 +467,7 @@ type capacityResponse struct {
 	GPUDevices   []orchestrator.GPUDevice   `json:"gpu_devices"`
 	MIGProfiles  map[string]int             `json:"mig_profiles,omitempty"`
 	MIGInstances []orchestrator.MIGInstance `json:"mig_instances,omitempty"`
+	Venus        bool                       `json:"venus,omitempty"`
 }
 
 type listVMResponse struct {
@@ -600,6 +606,7 @@ func (p *stubProvider) Create(_ context.Context, spec orchestrator.Spec) (orches
 		gpus:       spec.GPUs,
 		gpuKind:    spec.GPUKind,
 		gpuProfile: spec.GPUProfile,
+		vulkan:     spec.Vulkan,
 	}
 	p.envs[spec.Name] = env
 	return env, nil
@@ -645,6 +652,7 @@ type stubEnv struct {
 	gpus       int32  // spec.GPUs at Create time, kept for test inspection
 	gpuKind    string // spec.GPUKind at Create time, kept for test inspection
 	gpuProfile string // spec.GPUProfile at Create time, kept for test inspection
+	vulkan     bool   // spec.Vulkan at Create time, kept for test inspection
 
 	mu        sync.Mutex
 	files     map[string][]byte

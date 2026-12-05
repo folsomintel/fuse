@@ -141,6 +141,7 @@ func toAPIResourceSpec(s orchestrator.Spec) ResourceSpec {
 		GPUs:               s.GPUs,
 		GPUKind:            s.GPUKind,
 		GPUProfile:         s.GPUProfile,
+		Vulkan:             s.Vulkan,
 		HostID:             s.HostID,
 		Labels:             copyLabels(s.Labels),
 		HugePages:          s.HugePages,
@@ -164,6 +165,7 @@ func toOrchestratorSpec(s ResourceSpec) orchestrator.Spec {
 		GPUs:        s.GPUs,
 		GPUKind:     s.GPUKind,
 		GPUProfile:  strings.ToLower(s.GPUProfile),
+		Vulkan:      s.Vulkan,
 		HostID:      s.HostID,
 		Labels:      copyLabels(s.Labels),
 		HugePages:   s.HugePages,
@@ -235,6 +237,7 @@ func toAPIHost(h orchestrator.Host) HostInfo {
 
 			Firecracker:       h.Capacity.Firecracker,
 			FirecrackerPinned: h.Capacity.FirecrackerPinned,
+			Venus:             h.Capacity.Venus,
 		},
 		Allocated: HostCapacity{
 			CPUs:             h.Allocated.CPUs,

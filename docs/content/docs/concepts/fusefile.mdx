@@ -1098,6 +1098,7 @@ scheduling onto the default Firecracker backend and never touches any of this.
 | `resources.gpu` | int | A device **count**, never a fraction. Counts whole physical GPUs, or MIG instances when `gpu_profile` is set. Requires a host registered with the `qemu` backend. |
 | `resources.gpu_kind` | string | Optional GPU model match, e.g. `a100`. Matched case-insensitively as a substring of the host's reported device model, so `a100` matches `NVIDIA A100-SXM4-40GB`. Empty matches any kind. See [Providers](/docs/concepts/providers). |
 | `resources.gpu_profile` | string | Optional MIG profile, e.g. `1g.10gb`. Asks for hardware-isolated fractions of a GPU instead of whole devices, and changes what `gpu` counts. See [GPU workloads](/docs/guides/gpu-workloads). |
+| `resources.vulkan` | bool | Gives the guest a Vulkan device. With `gpu: 0` it is Venus: guest Vulkan calls are forwarded to the host's Vulkan driver, so no GPU is needed. With `gpu` set it is the NVIDIA driver on the passed-through GPUs. Needs a `qemu` host; not allowed with `gpu_profile`. See [GPU workloads](/docs/guides/gpu-workloads#vulkan). |
 
 ### `gpu` is a count of devices, not an amount of GPU
 

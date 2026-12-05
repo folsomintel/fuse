@@ -1061,6 +1061,9 @@ func (fm *FleetManager) placeVM(ctx context.Context, v *vm, seed seedPlacement) 
 		if spec.GPUs > 0 {
 			return nil, fmt.Errorf("%w: gpu workloads require a registered gpu host", ErrNoCapacity)
 		}
+		if spec.Vulkan {
+			return nil, fmt.Errorf("%w: vulkan workloads require a registered qemu host", ErrNoCapacity)
+		}
 		// A placement request cannot be honored on the legacy no-hosts path:
 		// the default provider is not a scheduled host, so a pin or a label
 		// selector there would silently boot somewhere else.

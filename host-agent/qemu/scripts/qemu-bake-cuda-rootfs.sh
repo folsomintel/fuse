@@ -124,6 +124,8 @@ sudo -n chroot "$MOUNT_POINT" bash -c "
     apt-get install -y --no-install-recommends linux-headers-${KERNEL_VER:-generic} build-essential dkms
     apt-get install -y nvidia-driver-${DRIVER_VERSION}
     apt-get install -y cuda-toolkit
+    # guest venus vulkan icd (used when the vm is created with vulkan and no gpus).
+    apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools
     apt-get clean
     rm -rf /var/lib/apt/lists/*
   " || { echo "NVIDIA driver/CUDA install failed" >&2; exit 1; }

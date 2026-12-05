@@ -61,6 +61,8 @@ const (
 	FieldHugePages = "huge_pages"
 	// FieldSharedMemSeed holds the string denoting the shared_mem_seed field in the database.
 	FieldSharedMemSeed = "shared_mem_seed"
+	// FieldVulkan holds the string denoting the vulkan field in the database.
+	FieldVulkan = "vulkan"
 	// FieldHitl holds the string denoting the hitl field in the database.
 	FieldHitl = "hitl_spec_json"
 	// FieldAncestors holds the string denoting the ancestors field in the database.
@@ -102,6 +104,7 @@ var Columns = []string{
 	FieldEgress,
 	FieldHugePages,
 	FieldSharedMemSeed,
+	FieldVulkan,
 	FieldHitl,
 	FieldAncestors,
 	FieldHitlKeysEncrypted,
@@ -154,6 +157,8 @@ var (
 	DefaultHugePages bool
 	// DefaultSharedMemSeed holds the default value on creation for the "shared_mem_seed" field.
 	DefaultSharedMemSeed string
+	// DefaultVulkan holds the default value on creation for the "vulkan" field.
+	DefaultVulkan bool
 )
 
 // State defines the type for the "state" enum field.
@@ -280,6 +285,11 @@ func ByHugePages(opts ...sql.OrderTermOption) OrderOption {
 // BySharedMemSeed orders the results by the shared_mem_seed field.
 func BySharedMemSeed(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSharedMemSeed, opts...).ToFunc()
+}
+
+// ByVulkan orders the results by the vulkan field.
+func ByVulkan(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVulkan, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

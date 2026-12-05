@@ -3143,6 +3143,14 @@ components:
             Every pair must match the target host's operator-declared
             labels. A selector that matches no host is rejected with 503,
             never queued.
+        vulkan:
+          type: boolean
+          description: |
+            Give the guest a vulkan device. With gpus 0 it is venus: guest
+            vulkan calls are forwarded over virtio-gpu to the host's vulkan
+            driver, so no gpu is needed. With gpus >= 1 it is the nvidia
+            driver on the passed-through gpus. Needs a qemu host (409 when
+            none serves venus); 400 with gpu_profile or image_digest.
         huge_pages:
           type: boolean
           description: |
@@ -4333,6 +4341,12 @@ components:
             since the pin moved. Probe-only, capacity only, absent on
             qemu hosts, older agents, and hosts registered before the
             orchestrator stored it.
+        venus:
+          type: boolean
+          description: |
+            The host can run venus vulkan guests: qemu with virtio-gpu-gl
+            and venus, virgl_render_server, and a drm render node. Probed at
+            registration, capacity only, absent on firecracker hosts.
         mig_profiles:
           type: object
           additionalProperties:

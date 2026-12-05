@@ -139,6 +139,31 @@ def test_environments_create_carries_egress_and_omits_it_when_unset() -> None:
 
 
 @respx.mock
+def test_environments_create_carries_vulkan() -> None:
+    route = respx.post(f"{BASE_URL}/v1/environments").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "id": "vm-1",
+                "state": "running",
+                "task_id": "task-1",
+                "url": "u",
+                "spec": {"vulkan": True},
+            },
+        )
+    )
+    with new_client() as client:
+        env = client.environments.create(
+            fuse.CreateRequest(task_id="task-1", spec=fuse.Spec(vulkan=True))
+        )
+        client.environments.create(fuse.CreateRequest(task_id="task-1", spec=fuse.Spec(cpus=1)))
+
+    assert json.loads(route.calls[0].request.content)["spec"] == {"vulkan": True}
+    assert env.spec is not None and env.spec.vulkan is True
+    assert "vulkan" not in json.loads(route.calls[1].request.content)["spec"]
+
+
+@respx.mock
 def test_environments_create_carries_the_egress_secret_name() -> None:
     route = respx.post(f"{BASE_URL}/v1/environments").mock(
         return_value=httpx.Response(
@@ -767,6 +792,7 @@ def test_hosts_get_decodes_firecracker_version() -> None:
                     "vm_count": 10,
                     "firecracker": "v1.16.0",
                     "firecracker_pinned": "v1.17.0",
+                    "venus": True,
                 },
                 "allocated": {"cpus": 0, "ram_mb": 0, "storage_gb": 0, "vm_count": 0},
             },
@@ -778,6 +804,8 @@ def test_hosts_get_decodes_firecracker_version() -> None:
     assert host.capacity.firecracker == "v1.16.0"
     assert host.capacity.firecracker_pinned == "v1.17.0"
     assert host.allocated.firecracker == ""
+    assert host.capacity.venus is True
+    assert host.allocated.venus is False
 
 
 @respx.mock

@@ -323,7 +323,7 @@ fn host_decodes_firecracker_version() {
         "url": "https://h",
         "state": "active",
         "capacity": {"cpus": 4, "ram_mb": 8192, "storage_gb": 100, "vm_count": 10,
-            "firecracker": "v1.16.0", "firecracker_pinned": "v1.17.0"},
+            "firecracker": "v1.16.0", "firecracker_pinned": "v1.17.0", "venus": true},
         "allocated": {"cpus": 0, "ram_mb": 0, "storage_gb": 0, "vm_count": 0},
         "last_seen": "2024-01-01T00:00:00Z",
         "created_at": "2024-01-01T00:00:00Z",
@@ -333,7 +333,25 @@ fn host_decodes_firecracker_version() {
     assert_eq!(host.capacity.firecracker.as_deref(), Some("v1.16.0"));
     assert_eq!(host.capacity.firecracker_pinned.as_deref(), Some("v1.17.0"));
     assert_eq!(host.allocated.firecracker, None);
+    assert!(host.capacity.venus);
+    assert!(!host.allocated.venus);
     // never declared, so a default capacity keeps them off the register body.
     let declared = serde_json::to_value(fuse::HostCapacity::default()).unwrap();
     assert!(declared.get("firecracker").is_none());
+    assert!(declared.get("venus").is_none());
+}
+
+#[test]
+fn spec_carries_vulkan_and_round_trips_through_environment_info() {
+    assert_eq!(
+        serde_json::to_value(Spec::new().vulkan(true)).unwrap(),
+        json!({"vulkan": true})
+    );
+    let env: EnvironmentInfo = serde_json::from_value(json!({
+        "id": "vm-1", "state": "running", "task_id": "t-1", "url": "u",
+        "spec": {"vulkan": true},
+        "created_at": "2026-01-15T10:00:00Z", "updated_at": "2026-01-15T10:00:00Z",
+    }))
+    .unwrap();
+    assert!(env.spec.vulkan);
 }

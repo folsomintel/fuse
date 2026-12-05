@@ -66,6 +66,8 @@ type VM struct {
 	HugePages bool `json:"huge_pages,omitempty"`
 	// SharedMemSeed holds the value of the "shared_mem_seed" field.
 	SharedMemSeed string `json:"shared_mem_seed,omitempty"`
+	// Vulkan holds the value of the "vulkan" field.
+	Vulkan bool `json:"vulkan,omitempty"`
 	// Hitl holds the value of the "hitl" field.
 	Hitl json.RawMessage `json:"hitl,omitempty"`
 	// Ancestors holds the value of the "ancestors" field.
@@ -86,7 +88,7 @@ func (*VM) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case vm.FieldAuthTokenEncrypted, vm.FieldSecretsEncrypted, vm.FieldEndpoints, vm.FieldGpuUuids, vm.FieldMigInstanceUuids, vm.FieldEgress, vm.FieldHitl, vm.FieldAncestors, vm.FieldHitlKeysEncrypted:
 			values[i] = new([]byte)
-		case vm.FieldHugePages:
+		case vm.FieldHugePages, vm.FieldVulkan:
 			values[i] = new(sql.NullBool)
 		case vm.FieldCpus, vm.FieldRAMMB, vm.FieldStorageGB, vm.FieldMaxRuntimeSeconds, vm.FieldIdleTimeoutSeconds, vm.FieldGpus:
 			values[i] = new(sql.NullInt64)
@@ -267,6 +269,12 @@ func (_m *VM) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SharedMemSeed = value.String
 			}
+		case vm.FieldVulkan:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field vulkan", values[i])
+			} else if value.Valid {
+				_m.Vulkan = value.Bool
+			}
 		case vm.FieldHitl:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field hitl", values[i])
@@ -408,6 +416,9 @@ func (_m *VM) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("shared_mem_seed=")
 	builder.WriteString(_m.SharedMemSeed)
+	builder.WriteString(", ")
+	builder.WriteString("vulkan=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Vulkan))
 	builder.WriteString(", ")
 	builder.WriteString("hitl=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Hitl))

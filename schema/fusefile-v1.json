@@ -140,6 +140,10 @@
           "description": "Optional MIG profile in nvidia mig-parted vocabulary, e.g. \"1g.10gb\". When set, gpu counts MIG instances and must be at least 1.",
           "pattern": "^[1-7][Gg]\\.[0-9]+[Gg][Bb](\\+[Mm][Ee])?$"
         },
+        "vulkan": {
+          "type": "boolean",
+          "description": "Give the guest a vulkan device: venus (forwarded to the host's vulkan, no gpu needed) when gpu is 0, the nvidia driver on passed-through gpus otherwise. Needs a qemu host; not allowed with gpu_profile."
+        },
         "memory": { "$ref": "#/$defs/size" },
         "disk": {
           "allOf": [{ "$ref": "#/$defs/size" }],

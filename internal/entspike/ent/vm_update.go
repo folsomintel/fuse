@@ -420,6 +420,20 @@ func (_u *VMUpdate) SetNillableSharedMemSeed(v *string) *VMUpdate {
 	return _u
 }
 
+// SetVulkan sets the "vulkan" field.
+func (_u *VMUpdate) SetVulkan(v bool) *VMUpdate {
+	_u.mutation.SetVulkan(v)
+	return _u
+}
+
+// SetNillableVulkan sets the "vulkan" field if the given value is not nil.
+func (_u *VMUpdate) SetNillableVulkan(v *bool) *VMUpdate {
+	if v != nil {
+		_u.SetVulkan(*v)
+	}
+	return _u
+}
+
 // SetHitl sets the "hitl" field.
 func (_u *VMUpdate) SetHitl(v json.RawMessage) *VMUpdate {
 	_u.mutation.SetHitl(v)
@@ -677,6 +691,9 @@ func (_u *VMUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.SharedMemSeed(); ok {
 		_spec.SetField(vm.FieldSharedMemSeed, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Vulkan(); ok {
+		_spec.SetField(vm.FieldVulkan, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Hitl(); ok {
 		_spec.SetField(vm.FieldHitl, field.TypeJSON, value)
@@ -1122,6 +1139,20 @@ func (_u *VMUpdateOne) SetNillableSharedMemSeed(v *string) *VMUpdateOne {
 	return _u
 }
 
+// SetVulkan sets the "vulkan" field.
+func (_u *VMUpdateOne) SetVulkan(v bool) *VMUpdateOne {
+	_u.mutation.SetVulkan(v)
+	return _u
+}
+
+// SetNillableVulkan sets the "vulkan" field if the given value is not nil.
+func (_u *VMUpdateOne) SetNillableVulkan(v *bool) *VMUpdateOne {
+	if v != nil {
+		_u.SetVulkan(*v)
+	}
+	return _u
+}
+
 // SetHitl sets the "hitl" field.
 func (_u *VMUpdateOne) SetHitl(v json.RawMessage) *VMUpdateOne {
 	_u.mutation.SetHitl(v)
@@ -1409,6 +1440,9 @@ func (_u *VMUpdateOne) sqlSave(ctx context.Context) (_node *VM, err error) {
 	}
 	if value, ok := _u.mutation.SharedMemSeed(); ok {
 		_spec.SetField(vm.FieldSharedMemSeed, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Vulkan(); ok {
+		_spec.SetField(vm.FieldVulkan, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Hitl(); ok {
 		_spec.SetField(vm.FieldHitl, field.TypeJSON, value)

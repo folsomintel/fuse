@@ -304,6 +304,20 @@ func (_c *VMCreate) SetNillableSharedMemSeed(v *string) *VMCreate {
 	return _c
 }
 
+// SetVulkan sets the "vulkan" field.
+func (_c *VMCreate) SetVulkan(v bool) *VMCreate {
+	_c.mutation.SetVulkan(v)
+	return _c
+}
+
+// SetNillableVulkan sets the "vulkan" field if the given value is not nil.
+func (_c *VMCreate) SetNillableVulkan(v *bool) *VMCreate {
+	if v != nil {
+		_c.SetVulkan(*v)
+	}
+	return _c
+}
+
 // SetHitl sets the "hitl" field.
 func (_c *VMCreate) SetHitl(v json.RawMessage) *VMCreate {
 	_c.mutation.SetHitl(v)
@@ -443,6 +457,10 @@ func (_c *VMCreate) defaults() {
 		v := vm.DefaultSharedMemSeed
 		_c.mutation.SetSharedMemSeed(v)
 	}
+	if _, ok := _c.mutation.Vulkan(); !ok {
+		v := vm.DefaultVulkan
+		_c.mutation.SetVulkan(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -505,6 +523,9 @@ func (_c *VMCreate) check() error {
 	}
 	if _, ok := _c.mutation.SharedMemSeed(); !ok {
 		return &ValidationError{Name: "shared_mem_seed", err: errors.New(`ent: missing required field "VM.shared_mem_seed"`)}
+	}
+	if _, ok := _c.mutation.Vulkan(); !ok {
+		return &ValidationError{Name: "vulkan", err: errors.New(`ent: missing required field "VM.vulkan"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "VM.created_at"`)}
@@ -643,6 +664,10 @@ func (_c *VMCreate) createSpec() (*VM, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SharedMemSeed(); ok {
 		_spec.SetField(vm.FieldSharedMemSeed, field.TypeString, value)
 		_node.SharedMemSeed = value
+	}
+	if value, ok := _c.mutation.Vulkan(); ok {
+		_spec.SetField(vm.FieldVulkan, field.TypeBool, value)
+		_node.Vulkan = value
 	}
 	if value, ok := _c.mutation.Hitl(); ok {
 		_spec.SetField(vm.FieldHitl, field.TypeJSON, value)
@@ -1073,6 +1098,18 @@ func (u *VMUpsert) SetSharedMemSeed(v string) *VMUpsert {
 // UpdateSharedMemSeed sets the "shared_mem_seed" field to the value that was provided on create.
 func (u *VMUpsert) UpdateSharedMemSeed() *VMUpsert {
 	u.SetExcluded(vm.FieldSharedMemSeed)
+	return u
+}
+
+// SetVulkan sets the "vulkan" field.
+func (u *VMUpsert) SetVulkan(v bool) *VMUpsert {
+	u.Set(vm.FieldVulkan, v)
+	return u
+}
+
+// UpdateVulkan sets the "vulkan" field to the value that was provided on create.
+func (u *VMUpsert) UpdateVulkan() *VMUpsert {
+	u.SetExcluded(vm.FieldVulkan)
 	return u
 }
 
@@ -1619,6 +1656,20 @@ func (u *VMUpsertOne) SetSharedMemSeed(v string) *VMUpsertOne {
 func (u *VMUpsertOne) UpdateSharedMemSeed() *VMUpsertOne {
 	return u.Update(func(s *VMUpsert) {
 		s.UpdateSharedMemSeed()
+	})
+}
+
+// SetVulkan sets the "vulkan" field.
+func (u *VMUpsertOne) SetVulkan(v bool) *VMUpsertOne {
+	return u.Update(func(s *VMUpsert) {
+		s.SetVulkan(v)
+	})
+}
+
+// UpdateVulkan sets the "vulkan" field to the value that was provided on create.
+func (u *VMUpsertOne) UpdateVulkan() *VMUpsertOne {
+	return u.Update(func(s *VMUpsert) {
+		s.UpdateVulkan()
 	})
 }
 
@@ -2345,6 +2396,20 @@ func (u *VMUpsertBulk) SetSharedMemSeed(v string) *VMUpsertBulk {
 func (u *VMUpsertBulk) UpdateSharedMemSeed() *VMUpsertBulk {
 	return u.Update(func(s *VMUpsert) {
 		s.UpdateSharedMemSeed()
+	})
+}
+
+// SetVulkan sets the "vulkan" field.
+func (u *VMUpsertBulk) SetVulkan(v bool) *VMUpsertBulk {
+	return u.Update(func(s *VMUpsert) {
+		s.SetVulkan(v)
+	})
+}
+
+// UpdateVulkan sets the "vulkan" field to the value that was provided on create.
+func (u *VMUpsertBulk) UpdateVulkan() *VMUpsertBulk {
+	return u.Update(func(s *VMUpsert) {
+		s.UpdateVulkan()
 	})
 }
 

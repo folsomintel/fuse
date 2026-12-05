@@ -594,6 +594,9 @@ func validateGPUSpec(s ResourceSpec) error {
 			return fmt.Errorf("spec.gpu_profile %q is not valid for gpu_kind %q (that gpu does not support MIG)", s.GPUProfile, s.GPUKind)
 		}
 	}
+	if s.Vulkan && s.GPUProfile != "" {
+		return errors.New("spec.vulkan is not allowed with spec.gpu_profile (mig instances are compute only)")
+	}
 	return nil
 }
 
@@ -748,6 +751,8 @@ func validateImageDigest(s ResourceSpec, seedSnapshotID string, desktop bool) er
 		return errors.New("spec.image_digest cannot be combined with spec.gpus: oci images boot only on firecracker hosts, which have no gpus")
 	case desktop:
 		return errors.New("spec.image_digest cannot be combined with desktop: an oci image does not carry the desktop stack")
+	case s.Vulkan:
+		return errors.New("spec.image_digest cannot be combined with spec.vulkan: oci images boot only on firecracker hosts, which have no virtio-gpu")
 	}
 	return nil
 }
@@ -1475,6 +1480,8 @@ func (h *Handler) registerHost(w http.ResponseWriter, r *http.Request) {
 			// they say what the host runs, not what the operator wants.
 			capacity.Firecracker = probed.Firecracker
 			capacity.FirecrackerPinned = probed.FirecrackerPinned
+			// venus is a probed fact about the host's packages and devices.
+			capacity.Venus = probed.Venus
 			// per-instance MIG inventory is probed too. when the agent reports
 			// instances, the scheduler binds specific uuids to VMs; the count
 			// map (MIGProfiles) is then a derived summary. an operator's

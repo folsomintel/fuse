@@ -55,6 +55,12 @@ type HostCapacity struct {
 	Firecracker       string `json:"firecracker,omitempty"`
 	FirecrackerPinned string `json:"firecracker_pinned,omitempty"`
 
+	// Venus is true when a qemu host agent reports it can run venus vulkan
+	// guests: qemu has virtio-gpu-gl with venus, virgl_render_server is
+	// installed, and a drm render node exists (vgem on a host with no gpu).
+	// Probed at registration, only ever set on Capacity.
+	Venus bool `json:"venus,omitempty"`
+
 	// GPUs is the count of whole GPU devices available on the host.
 	// Zero means no GPUs. Only qemu-backed hosts may report GPUs > 0
 	// (enforced at registration, see internal/api registerHost).
@@ -669,6 +675,11 @@ func SchedulePreferring(spec Spec, hosts []*Host, policy PlacementPolicy, hints 
 		// reader is told they are short of resources they in fact have. A fleet
 		// whose GPUs are merely all busy is a real shortfall and falls through
 		// to the capacity message below.
+		if spec.Vulkan && spec.GPUs == 0 && !anyHostServesVenus(hosts) {
+			return nil, PlacementDecision{}, fmt.Errorf(
+				"%w: need venus vulkan, and none of %d schedulable hosts serves it",
+				ErrNoCapacity, countSchedulable(hosts))
+		}
 		if spec.GPUs > 0 && !anyHostServesGPUs(hosts) {
 			return nil, PlacementDecision{}, fmt.Errorf(
 				"%w: need %s, and none of %d schedulable hosts serves gpus",
@@ -742,6 +753,12 @@ func hostRejection(h *Host, spec Spec) string {
 	// against a stale or hand-edited host record.
 	case spec.GPUs > 0 && h.Backend != BackendQEMU:
 		return fmt.Sprintf("has backend %q, gpu environments require %q", h.Backend, BackendQEMU)
+	// vulkan needs a virtio-gpu (venus) or a passed-through gpu, and only
+	// qemu has either; firecracker has no display device at all.
+	case spec.Vulkan && h.Backend != BackendQEMU:
+		return fmt.Sprintf("has backend %q, vulkan environments require %q", h.Backend, BackendQEMU)
+	case spec.Vulkan && spec.GPUs == 0 && !h.Capacity.Venus:
+		return "does not serve venus vulkan"
 	// a converted oci image is an ext4 rootfs on a firecracker host; qemu
 	// hosts boot qcow2 images and convert nothing.
 	case spec.ImageDigest != "" && !isFirecracker(h):
@@ -820,6 +837,17 @@ func anyHostServesGPUs(hosts []*Host) bool {
 		}
 		if h.Capacity.GPUs > 0 || len(h.Capacity.GPUDevices) > 0 ||
 			len(h.Capacity.MIGInstances) > 0 || len(h.Capacity.MIGProfiles) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// anyHostServesVenus reports whether any schedulable qemu host can run a venus
+// vulkan guest, so a fleet with none says so instead of a capacity shortfall.
+func anyHostServesVenus(hosts []*Host) bool {
+	for _, h := range hosts {
+		if h.schedulable() && h.Backend == BackendQEMU && h.Capacity.Venus {
 			return true
 		}
 	}

@@ -184,6 +184,7 @@ func (s *PostgresStateStore) UpsertVM(ctx context.Context, vm VMRecord) error {
 		SetMigInstanceUuids(json.RawMessage(migInstanceUUIDsJSON)).
 		SetEgress(json.RawMessage(egressJSON)).
 		SetHugePages(vm.Spec.HugePages).
+		SetVulkan(vm.Spec.Vulkan).
 		SetSharedMemSeed(vm.Spec.SharedMemSeed).
 		SetHitl(hitlJSON).
 		SetAncestors(ancestorsJSON).
@@ -239,6 +240,7 @@ func (s *PostgresStateStore) ListVMs(ctx context.Context) ([]VMRecord, error) {
 		record.Spec.GPUKind = row.GpuKind
 		record.Spec.GPUProfile = row.GpuProfile
 		record.Spec.HugePages = row.HugePages
+		record.Spec.Vulkan = row.Vulkan
 		record.Spec.SharedMemSeed = row.SharedMemSeed
 		if row.MaxRuntimeSeconds > 0 {
 			record.Spec.MaxRuntime = time.Duration(row.MaxRuntimeSeconds) * time.Second
@@ -795,8 +797,8 @@ func (s *PostgresStateStore) UpsertHost(ctx context.Context, h HostRecord) error
 			last_seen_at, created_at, updated_at,
 			backend, gpus_total, gpu_kind, gpus_allocated,
 			mig_profiles_json, mig_allocated_json, gpu_devices_json, mig_instances_json,
-			labels_json, arch, firecracker, firecracker_pinned
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29)
+			labels_json, arch, firecracker, firecracker_pinned, venus
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30)
 		ON CONFLICT (host_id) DO UPDATE SET
 			url=EXCLUDED.url,
 			token_encrypted=EXCLUDED.token_encrypted,
@@ -824,7 +826,8 @@ func (s *PostgresStateStore) UpsertHost(ctx context.Context, h HostRecord) error
 			labels_json=EXCLUDED.labels_json,
 			arch=EXCLUDED.arch,
 			firecracker=EXCLUDED.firecracker,
-			firecracker_pinned=EXCLUDED.firecracker_pinned
+			firecracker_pinned=EXCLUDED.firecracker_pinned,
+			venus=EXCLUDED.venus
 	`,
 		h.ID,
 		h.URL,
@@ -855,6 +858,7 @@ func (s *PostgresStateStore) UpsertHost(ctx context.Context, h HostRecord) error
 		h.Capacity.Arch,
 		h.Capacity.Firecracker,
 		h.Capacity.FirecrackerPinned,
+		h.Capacity.Venus,
 	)
 	if err != nil {
 		return fmt.Errorf("upsert host %s: %w", h.ID, err)
@@ -937,7 +941,7 @@ const hostsSelect = `
 	       last_seen_at, created_at, updated_at,
 	       backend, gpus_total, gpu_kind, gpus_allocated,
 	       mig_profiles_json, mig_allocated_json, gpu_devices_json, mig_instances_json,
-	       labels_json, arch, firecracker, firecracker_pinned
+	       labels_json, arch, firecracker, firecracker_pinned, venus
 	FROM orchestrator_hosts`
 
 // scanHost maps a row from hostsSelect onto a HostRecord. Both
@@ -984,6 +988,7 @@ func scanHost(scan func(...any) error) (HostRecord, error) {
 		&record.Capacity.Arch,
 		&record.Capacity.Firecracker,
 		&record.Capacity.FirecrackerPinned,
+		&record.Capacity.Venus,
 	); err != nil {
 		return HostRecord{}, err
 	}
