@@ -159,6 +159,11 @@ func SharedMemSeed(v string) predicate.VM {
 	return predicate.VM(sql.FieldEQ(FieldSharedMemSeed, v))
 }
 
+// Vulkan applies equality check predicate on the "vulkan" field. It's identical to VulkanEQ.
+func Vulkan(v bool) predicate.VM {
+	return predicate.VM(sql.FieldEQ(FieldVulkan, v))
+}
+
 // HitlKeysEncrypted applies equality check predicate on the "hitl_keys_encrypted" field. It's identical to HitlKeysEncryptedEQ.
 func HitlKeysEncrypted(v []byte) predicate.VM {
 	return predicate.VM(sql.FieldEQ(FieldHitlKeysEncrypted, v))
@@ -1232,6 +1237,16 @@ func SharedMemSeedEqualFold(v string) predicate.VM {
 // SharedMemSeedContainsFold applies the ContainsFold predicate on the "shared_mem_seed" field.
 func SharedMemSeedContainsFold(v string) predicate.VM {
 	return predicate.VM(sql.FieldContainsFold(FieldSharedMemSeed, v))
+}
+
+// VulkanEQ applies the EQ predicate on the "vulkan" field.
+func VulkanEQ(v bool) predicate.VM {
+	return predicate.VM(sql.FieldEQ(FieldVulkan, v))
+}
+
+// VulkanNEQ applies the NEQ predicate on the "vulkan" field.
+func VulkanNEQ(v bool) predicate.VM {
+	return predicate.VM(sql.FieldNEQ(FieldVulkan, v))
 }
 
 // HitlIsNil applies the IsNil predicate on the "hitl" field.

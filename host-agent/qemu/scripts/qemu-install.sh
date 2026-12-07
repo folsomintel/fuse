@@ -16,10 +16,23 @@ command -v qemu-nbd >/dev/null 2>&1 || need_pkgs+=(qemu-utils)
 command -v iptables >/dev/null 2>&1 || need_pkgs+=(iptables)
 # the egress allowlist flushes a vm's no-longer-allowed connections with it.
 command -v conntrack >/dev/null 2>&1 || need_pkgs+=(conntrack)
+# venus vulkan: qemu's opengl module, virgl render server and mesa.
+for p in qemu-system-modules-opengl libvirglrenderer1 virgl-server libegl1 libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers; do
+  dpkg -s "$p" >/dev/null 2>&1 || need_pkgs+=("$p")
+done
 if [ ${#need_pkgs[@]} -gt 0 ]; then
   log "apt install: ${need_pkgs[*]}"
   sudo apt-get update -qq
   sudo apt-get install -y "${need_pkgs[@]}"
+fi
+
+# venus needs a drm render node; on gpu-less hosts vgem provides one.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+  if sudo modprobe vgem; then
+    echo vgem | sudo tee /etc/modules-load.d/fuse-vgem.conf >/dev/null
+  else
+    log "warning: modprobe vgem failed; venus vulkan unavailable (cloud kernels lack vgem, install the generic kernel)"
+  fi
 fi
 
 # 2. SSH keypair (shared with fc-agent; reuse if already present)

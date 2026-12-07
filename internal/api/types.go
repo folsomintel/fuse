@@ -49,6 +49,12 @@ type ResourceSpec struct {
 	// mig-parted vocabulary (e.g. "1g.10gb"). When set, GPUs counts MIG
 	// instances of this profile rather than whole devices (decision D5).
 	GPUProfile string `json:"gpu_profile,omitempty"`
+	// Vulkan gives the guest a vulkan device. with gpus 0 it is venus: guest
+	// vulkan calls are forwarded over virtio-gpu to the host's vulkan driver
+	// (lavapipe on a host with no gpu). with gpus >= 1 it is the nvidia
+	// driver on the passed-through gpus. requires a qemu host; not allowed
+	// with gpu_profile (mig instances have no graphics).
+	Vulkan bool `json:"vulkan,omitempty"`
 	// HostID pins the environment to an exact host id (the Fusefile's
 	// placement.host). A pin is a hard gate, not an override: the host still
 	// has to be active, run the right backend, and fit the request. An
@@ -668,6 +674,10 @@ type HostCapacity struct {
 	// agents that predate the fields.
 	Firecracker       string `json:"firecracker,omitempty"`
 	FirecrackerPinned string `json:"firecracker_pinned,omitempty"`
+
+	// Venus reports the host can run venus vulkan guests (qemu hosts only).
+	// Probed, never declared; only populated on capacity.
+	Venus bool `json:"venus,omitempty"`
 
 	// MIGProfiles advertises fractional GPU capacity: MIG instance count
 	// by profile name (e.g. {"1g.10gb": 4}). Like GPUs, it requires

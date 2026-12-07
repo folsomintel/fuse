@@ -173,6 +173,11 @@ class Spec(_Model):
     # back guest memory with 2M pages. the host must have them reserved; only
     # an environment created with this can be migrated lazily.
     huge_pages: Optional[bool] = None
+    # give the guest a vulkan device. with gpus 0 it is venus: guest vulkan is
+    # forwarded over virtio-gpu to the host's vulkan driver, so it works on
+    # hosts without a gpu. with gpus >= 1 it is the nvidia driver on the
+    # passed-through gpus. requires a qemu host; not allowed with gpu_profile.
+    vulkan: Optional[bool] = None
 
 
 class ExposeSpec(_Model):
@@ -795,6 +800,9 @@ class HostCapacity(_Model):
     # hosts on the same release. empty on qemu hosts and older agents.
     firecracker: str = ""
     firecracker_pinned: str = ""
+    # the host can run venus vulkan guests (spec.vulkan with no gpus). probed
+    # at registration, never declared.
+    venus: bool = False
     # fractional gpu capacity: mig instance count by profile name. when the
     # host reports per-instance mig inventory (mig_instances), this map is a
     # derived summary; otherwise it is the scheduling unit.

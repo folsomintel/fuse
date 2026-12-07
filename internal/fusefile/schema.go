@@ -391,7 +391,11 @@ type Resources struct {
 	// `gpu` counts MIG instances of this profile rather than whole
 	// devices (decision D5). Empty means whole-device allocation.
 	GPUProfile string `yaml:"gpu_profile,omitempty"`
-	Memory     string `yaml:"memory,omitempty"` // e.g. "2GB", "2G", "2GiB", "512MB"
+	// Vulkan gives the guest a vulkan device: venus (forwarded to the
+	// host's vulkan, no gpu needed) when gpu is 0, the nvidia driver on the
+	// passed-through gpus otherwise. Needs a qemu host; not with gpu_profile.
+	Vulkan bool   `yaml:"vulkan,omitempty"`
+	Memory string `yaml:"memory,omitempty"` // e.g. "2GB", "2G", "2GiB", "512MB"
 	// Disk sizes the guest root disk, e.g. "10GB". It is the preferred
 	// spelling; Storage is a permanent alias kept for files written before
 	// the rename. Setting both is allowed only if they mean the same size.

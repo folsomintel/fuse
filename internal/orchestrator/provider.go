@@ -62,6 +62,13 @@ type Spec struct {
 	// allocation.
 	GPUProfile string
 
+	// Vulkan gives the guest a vulkan device. with GPUs == 0 it is venus:
+	// guest vulkan calls are forwarded over virtio-gpu to the host's vulkan
+	// driver, so it needs a qemu host that reports Capacity.Venus. with
+	// GPUs > 0 it is the nvidia driver on the passed-through gpus. never set
+	// together with GPUProfile (mig instances have no graphics).
+	Vulkan bool
+
 	// GPUUUIDs are the concrete device uuids this VM is bound to. Populated
 	// by allocation on hosts that report per-device inventory
 	// (Capacity.GPUDevices non-empty) and persisted per-VM so the binding

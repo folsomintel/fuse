@@ -228,6 +228,28 @@ mig instances` on a mismatch. Conversely, a host whose devices all report
 pool, since that combination is a misconfiguration.
 :::
 
+## Vulkan
+
+`vulkan: true` gives the guest a Vulkan device for graphics and accelerated
+apps (headless rendering, browsers, Vulkan compute) rather than CUDA.
+
+```yaml
+resources:
+  cpus: 2
+  memory: 2GB
+  vulkan: true # venus: no gpu needed
+```
+
+- With `gpu: 0` it is Venus. The guest's Vulkan calls travel over virtio-gpu
+  to the host's Vulkan driver, a real GPU or lavapipe on a CPU-only host. The
+  guest sees a `Virtio-GPU Venus` device at Vulkan 1.3. It needs a `qemu` host
+  that reports `venus` in its capacity (`fuse hosts get`).
+- With `gpu: 1` or more it is the NVIDIA driver on the passed-through GPUs.
+- It is not allowed with `gpu_profile`: MIG instances are compute only.
+
+Rendering on a Venus host runs on host threads, outside the guest's vCPUs, so
+a busy Vulkan guest can use more host CPU than its `cpus`.
+
 ## The tradeoff: no snapshots
 
 GPU environments cannot be snapshotted or forked at all, a VFIO-passed-through

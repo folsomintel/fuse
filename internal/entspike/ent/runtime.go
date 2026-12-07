@@ -144,4 +144,8 @@ func init() {
 	vmDescSharedMemSeed := vmFields[24].Descriptor()
 	// vm.DefaultSharedMemSeed holds the default value on creation for the shared_mem_seed field.
 	vm.DefaultSharedMemSeed = vmDescSharedMemSeed.Default.(string)
+	// vmDescVulkan is the schema descriptor for vulkan field.
+	vmDescVulkan := vmFields[25].Descriptor()
+	// vm.DefaultVulkan holds the default value on creation for the vulkan field.
+	vm.DefaultVulkan = vmDescVulkan.Default.(bool)
 }

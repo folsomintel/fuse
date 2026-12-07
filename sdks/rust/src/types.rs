@@ -201,6 +201,13 @@ pub struct Spec {
     /// only an environment created with this can be migrated lazily.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub huge_pages: bool,
+    /// Give the guest a vulkan device. With `gpus` 0 it is venus: guest
+    /// vulkan is forwarded over virtio-gpu to the host's vulkan driver, so it
+    /// works on hosts without a gpu. With `gpus` >= 1 it is the nvidia driver
+    /// on the passed-through gpus. Requires a qemu host; not allowed with
+    /// `gpu_profile`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub vulkan: bool,
 }
 
 impl Spec {
@@ -216,6 +223,11 @@ impl Spec {
 
     pub fn huge_pages(mut self, huge_pages: bool) -> Self {
         self.huge_pages = huge_pages;
+        self
+    }
+
+    pub fn vulkan(mut self, vulkan: bool) -> Self {
+        self.vulkan = vulkan;
         self
     }
 
@@ -2184,6 +2196,10 @@ pub struct HostCapacity {
     /// fc-update since the pin moved.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub firecracker_pinned: Option<String>,
+    /// The host can run venus vulkan guests ([`Spec::vulkan`] with no gpus).
+    /// Probed at registration, never declared.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub venus: bool,
     /// Advertises fractional GPU capacity: MIG instance count by profile
     /// name (e.g. `{"1g.10gb": 4}`). Requires backend qemu. When the host
     /// reports per-instance MIG inventory (`mig_instances`), this map is a

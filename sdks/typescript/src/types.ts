@@ -39,6 +39,11 @@ export interface Spec {
   /** Back guest memory with 2M pages. The host must have them reserved; only
    * an environment created with this can be migrated lazily. */
   huge_pages?: boolean;
+  /** Give the guest a vulkan device. With gpus 0 it is venus: guest vulkan is
+   * forwarded over virtio-gpu to the host's vulkan driver, so it works on
+   * hosts without a gpu. With gpus >= 1 it is the nvidia driver on the
+   * passed-through gpus. Requires a qemu host; not allowed with gpu_profile. */
+  vulkan?: boolean;
 }
 
 /** ExposeSpec requests that a guest port be published at boot. */
@@ -611,6 +616,9 @@ export interface HostCapacity {
   /** The firecracker release the host's fc-agent.py pins. Differs from
    * firecracker when the host has not run fc-update since the pin moved. */
   firecracker_pinned?: string;
+  /** The host can run venus vulkan guests (spec.vulkan with no gpus). Probed
+   * at registration, never declared. */
+  venus?: boolean;
   /** Fractional GPU capacity: MIG instance count by profile name (e.g.
    * {"1g.10gb": 4}). Like gpus, it requires backend "qemu". When the host
    * reports per-instance MIG inventory (mig_instances), this map is a derived

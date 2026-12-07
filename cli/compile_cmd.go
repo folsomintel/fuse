@@ -36,6 +36,7 @@ type compiledSpec struct {
 	GPUs       int32  `json:"gpus,omitempty" yaml:"gpus,omitempty"`
 	GPUKind    string `json:"gpu_kind,omitempty" yaml:"gpu_kind,omitempty"`
 	GPUProfile string `json:"gpu_profile,omitempty" yaml:"gpu_profile,omitempty"`
+	Vulkan     bool   `json:"vulkan,omitempty" yaml:"vulkan,omitempty"`
 	Region     string `json:"region,omitempty" yaml:"region,omitempty"`
 	// Arch restricts scheduling to hosts of this CPU architecture ("amd64",
 	// "arm64"). Not yet settable from a Fusefile; carried for wire parity.
@@ -328,6 +329,7 @@ func newCompiledRequest(taskID, seedSnapshotID string, c *fusefile.Compiled) com
 			GPUs:               c.Spec.GPUs,
 			GPUKind:            c.Spec.GPUKind,
 			GPUProfile:         c.Spec.GPUProfile,
+			Vulkan:             c.Spec.Vulkan,
 			Region:             c.Spec.Region,
 			Arch:               c.Spec.Arch,
 			MaxRuntimeSeconds:  c.Spec.MaxRuntimeSeconds,
@@ -463,6 +465,9 @@ func writeCompiledText(w io.Writer, c *fusefile.Compiled, req compiledRequest) e
 	}
 	if req.Spec.GPUProfile != "" {
 		rows = append(rows, [2]string{"gpu profile", req.Spec.GPUProfile})
+	}
+	if req.Spec.Vulkan {
+		rows = append(rows, [2]string{"vulkan", "yes"})
 	}
 	if req.Spec.HostID != "" {
 		rows = append(rows, [2]string{"host", req.Spec.HostID})

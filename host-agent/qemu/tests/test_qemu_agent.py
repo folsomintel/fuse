@@ -514,6 +514,74 @@ class QEMUAgentTest(unittest.TestCase):
         )
 
 
+class VenusTest(QEMUAgentTest):
+    def start_argv(self, meta):
+        meta = {
+            "vm_id": "v", "memory_mb": 2048, "cpus": 2, "rootfs": "/tmp/r.qcow2",
+            "tap": "qv1", "mac": "06:00:ac:10:01:02", "guest_ip": "10.200.1.2",
+            "host_ip": "10.200.1.1", "gpu_slots": [], "gpu_mdevs": [], **meta,
+        }
+        captured = {}
+
+        def fake_sudo(cmd, check=True):
+            if cmd and cmd[0] == "/usr/bin/qemu-system-x86_64":
+                captured["argv"] = list(cmd)
+            return mock.Mock(returncode=0)
+
+        vm_path = self.root / "vms" / "v"
+        vm_path.mkdir(parents=True, exist_ok=True)
+        (vm_path / "qemu.pid").write_text("1")
+        (vm_path / "qmp.sock").write_text("")
+        with (
+            mock.patch.object(qemu_agent, "sudo", side_effect=fake_sudo),
+            mock.patch.object(qemu_agent, "vm_dir", return_value=vm_path),
+            mock.patch.object(qemu_agent, "QEMU_BIN", "/usr/bin/qemu-system-x86_64"),
+            mock.patch.object(qemu_agent, "KERNEL", self.root / "vmlinuz.bin"),
+        ):
+            qemu_agent.start_qemu(meta)
+        return captured["argv"]
+
+    def test_venus_argv(self):
+        argv = self.start_argv({"vulkan": True, "gpus": 0})
+        self.assertIn("virtio-gpu-gl-pci,hostmem=256M,blob=true,venus=true", argv)
+        self.assertEqual(argv[argv.index("-display") + 1], "egl-headless")
+        self.assertIn("memory-backend-memfd,id=mem,size=2048M,share=on", argv)
+        self.assertIn("memory-backend=mem", argv)
+
+    def test_argv_unchanged_without_vulkan(self):
+        plain = self.start_argv({})
+        self.assertEqual(self.start_argv({"vulkan": False}), plain)
+        # whole-gpu vulkan uses nvidia's driver, so qemu gets nothing extra.
+        self.assertEqual(self.start_argv({"vulkan": True, "gpus": 1}), plain)
+        self.assertEqual(plain[plain.index("-display") + 1], "none")
+        self.assertFalse(any("venus" in a or "memfd" in a for a in plain))
+
+    def create_status(self, req, capable=True):
+        qemu_agent.BASE_ROOTFS.write_bytes(b"default")
+        with mock.patch.object(qemu_agent, "venus_capable", return_value=capable):
+            try:
+                self.create_without_hardware({"name": "vk", **req})
+            except qemu_agent.HTTPError as e:
+                return e.code
+        return 200
+
+    def test_vulkan_create_validation(self):
+        self.assertEqual(self.create_status({"vulkan": "yes"}), 400)
+        self.assertEqual(self.create_status({"vulkan": True, "gpus": 1, "gpu_profile": "1g.10gb"}), 400)
+        self.assertEqual(self.create_status({"vulkan": True}, capable=False), 409)
+        self.assertFalse(qemu_agent.vm_dir("vk").exists())
+
+    def test_vulkan_is_persisted(self):
+        self.assertEqual(self.create_status({"vulkan": True}), 200)
+        self.assertTrue(qemu_agent.load_meta("vk")["vulkan"])
+
+    def test_capacity_reports_venus(self):
+        with mock.patch.object(qemu_agent, "venus_capable", return_value=True):
+            self.assertTrue(qemu_agent.host_capacity()["venus"])
+        with mock.patch.object(qemu_agent, "venus_capable", return_value=False):
+            self.assertFalse(qemu_agent.host_capacity()["venus"])
+
+
 class PublicHostTest(unittest.TestCase):
     """Pins host:port composition (issue #126): a dual-stack host resolved to
     its IPv6 address and the agent emitted "2607:5300:203:535a:::19554"."""

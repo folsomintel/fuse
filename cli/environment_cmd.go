@@ -283,6 +283,7 @@ func newEnvCreateCmd() *cobra.Command {
 		secrets       []string
 		egressAllow   []string
 		hugePages     bool
+		vulkan        bool
 		follow        bool
 	)
 	cmd := &cobra.Command{
@@ -357,6 +358,7 @@ func newEnvCreateCmd() *cobra.Command {
 					Labels:            labelMap,
 					MaxRuntimeSeconds: maxRuntime,
 					HugePages:         hugePages,
+					Vulkan:            vulkan,
 				},
 				ManifestInline: manifestVal,
 				Secrets:        secretMap,
@@ -393,6 +395,7 @@ func newEnvCreateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&hostID, "host", "", "pin placement to an exact host id (the host must still be active and fit)")
 	cmd.Flags().StringArrayVar(&labels, "label", nil, "placement label selector as key=value (repeatable, all must match)")
 	cmd.Flags().Int64Var(&maxRuntime, "max-runtime", 0, "max runtime in seconds (0 = unlimited)")
+	cmd.Flags().BoolVar(&vulkan, "vulkan", false, "give the guest a vulkan device: venus with no --gpus (qemu host, no gpu needed), the nvidia driver with --gpus")
 	cmd.Flags().BoolVar(&hugePages, "huge-pages", false, "back guest memory with 2M pages (the host must have them reserved; needed for migrate --lazy)")
 	cmd.Flags().StringVar(&manifest, "manifest", "", "inline manifest, or @path to read from a file")
 	cmd.Flags().StringVar(&startupScript, "startup-script", "", "startup script, or @path to read from a file")

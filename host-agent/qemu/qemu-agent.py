@@ -125,6 +125,8 @@ MIG_INVENTORY = Path(os.environ.get("MIG_INVENTORY", str(QEMU_DIR / "mig-invento
 # available again. when unset the operator hand-manages instances and the
 # agent never touches the card layout on destroy (the instance is simply
 # released from the in-memory allocation set).
+# venus (vulkan over virtio-gpu) needs mesa's render server on the host.
+VIRGL_RENDER_SERVER = Path(os.environ.get("QEMU_VIRGL_RENDER_SERVER", "/usr/libexec/virgl_render_server"))
 MIG_LIFECYCLE_MANAGED = os.environ.get("MIG_LIFECYCLE_MANAGED", "") not in ("", "0", "false")
 MIG_SETUP_SCRIPT = Path(os.environ.get("MIG_SETUP_SCRIPT", str(Path(__file__).parent / "scripts" / "qemu-mig-setup.sh")))
 # Guest ports that must never be published: the agent's own management API
@@ -693,6 +695,16 @@ def start_qemu(meta: dict) -> None:
     for mdev_uuid in meta.get("gpu_mdevs", []):
         argv += ["-device", f"vfio-pci,sysfsdev=/sys/bus/mdev/devices/{mdev_uuid}"]
 
+    # venus: a virtio-gpu with vulkan forwarded to the host render node.
+    # gl refuses -display none, and blob resources need shared memfd ram.
+    if meta.get("vulkan") and not meta.get("gpus"):
+        argv[argv.index("-display") + 1] = "egl-headless"
+        argv += [
+            "-object", f"memory-backend-memfd,id=mem,size={meta['memory_mb']}M,share=on",
+            "-machine", "memory-backend=mem",
+            "-device", "virtio-gpu-gl-pci,hostmem=256M,blob=true,venus=true",
+        ]
+
     sudo(argv, check=True)
 
     # The pidfile/socket usually appear in well under 50ms, so poll fast
@@ -793,6 +805,14 @@ def reserve_vm(req: dict, name: str, vm_id: str) -> tuple[dict, Path]:
     # count (legacy / hand-managed hosts), fall back to picking locally. this
     # keeps pick_mig_devices' contract intact for back-compat.
     requested_mig_uuids = req.get("mig_instance_uuids") or []
+    vulkan = req.get("vulkan", False)
+    if not isinstance(vulkan, bool):
+        raise HTTPError(400, "vulkan must be a boolean")
+    if vulkan and gpu_profile:
+        raise HTTPError(400, "vulkan is not supported with gpu_profile; mig is compute only")
+    # with whole gpus the guest uses nvidia's vulkan; without, venus.
+    if vulkan and gpu_count == 0 and not venus_capable():
+        raise HTTPError(409, "this host cannot run venus vulkan (needs a drm render node, virgl_render_server and qemu's virtio-gpu-gl venus)")
     if gpu_profile:
         gpu_slots: list[str] = []
         if requested_mig_uuids:
@@ -832,6 +852,7 @@ def reserve_vm(req: dict, name: str, vm_id: str) -> tuple[dict, Path]:
         "gpu_profile": gpu_profile,
         "gpu_slots": gpu_slots,
         "gpu_mdevs": gpu_mdevs,
+        "vulkan": vulkan,
         "url": host_authority(PUBLIC_HOST, host_port),
         "created_at": now_iso(),
         "create_spec": create_spec_digest(req),
@@ -1134,6 +1155,28 @@ def vm_public(meta: dict) -> dict:
     }
 
 
+_venus_qemu: bool | None = None
+
+
+def venus_capable() -> bool:
+    """true when this host can back a venus vulkan guest: a drm render node,
+    virgl_render_server, and a qemu whose virtio-gpu-gl-pci has venus. the
+    qemu probe is cached since the binary does not change under the agent."""
+    global _venus_qemu
+    if not list(Path("/dev/dri").glob("renderD*")) or not VIRGL_RENDER_SERVER.exists():
+        return False
+    if _venus_qemu is None:
+        try:
+            out = subprocess.run(
+                [QEMU_BIN, "-device", "virtio-gpu-gl-pci,help"],
+                capture_output=True, text=True, timeout=10,
+            )
+            _venus_qemu = "venus" in out.stdout + out.stderr
+        except (OSError, subprocess.SubprocessError):
+            _venus_qemu = False
+    return _venus_qemu
+
+
 def host_capacity() -> dict:
     """Real hardware capacity of this host: cpu count, total ram, and free
     disk on the filesystem backing QEMU_DIR (where rootfs images and vm
@@ -1178,6 +1221,7 @@ def host_capacity() -> dict:
         "gpus": gpus,
         "gpu_kind": gpu_kind,
         "gpu_devices": probe_gpu_devices(),
+        "venus": venus_capable(),
     }
     if mig_instances:
         cap["mig_instances"] = mig_instances
@@ -1341,6 +1385,8 @@ class Handler(agentlib.BaseHandler):
             if path == "/v1/capacity" and method == "GET":
                 return self._json(200, host_capacity())
             # Health
+            # a virgl_render_server watchdog for venus vms would report here
+            # (product decision pending; not built).
             if path in ("/", "/healthz") and method == "GET":
                 return self._json(200, {"ok": True, "app_name": "qemu-agent"})
             return self._text(404, "not found")

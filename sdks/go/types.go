@@ -38,6 +38,12 @@ type Spec struct {
 	// HugePages backs guest memory with 2M pages. the host must have enough
 	// reserved; only an environment created with it can be migrated lazily.
 	HugePages bool `json:"huge_pages,omitempty"`
+	// Vulkan gives the guest a vulkan device. with GPUs 0 it is venus: guest
+	// vulkan is forwarded over virtio-gpu to the host's vulkan driver, so it
+	// works on hosts without a gpu. with GPUs >= 1 it is the nvidia driver on
+	// the passed-through gpus. requires a qemu host; not allowed with
+	// GPUProfile.
+	Vulkan bool `json:"vulkan,omitempty"`
 }
 
 // Protocols an exposed port can be published on, carried in
@@ -640,6 +646,10 @@ type HostCapacity struct {
 	// on qemu hosts and older agents.
 	Firecracker       string `json:"firecracker,omitempty"`
 	FirecrackerPinned string `json:"firecracker_pinned,omitempty"`
+
+	// Venus reports the host can run venus vulkan guests (Spec.Vulkan with
+	// no gpus). probed at registration, never declared.
+	Venus bool `json:"venus,omitempty"`
 
 	// MIGProfiles advertises fractional GPU capacity: MIG instance count
 	// by profile name (e.g. {"1g.10gb": 4}). Requires backend "qemu". When the

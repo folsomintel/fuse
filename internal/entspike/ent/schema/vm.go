@@ -82,6 +82,10 @@ func (VM) Fields() []ent.Field {
 		// the vm's memory was charged in full. recovery re-derives each
 		// host's shared charge from it.
 		field.String("shared_mem_seed").Default(""),
+		// the guest gets a vulkan device: venus with no gpus, the nvidia
+		// driver on passed-through gpus. fixed at boot and needed again on
+		// migrate and fork, so it is persisted like the gpu fields.
+		field.Bool("vulkan").Default(false),
 		// hitl policy the vm was created with. null means hitl is off.
 		field.JSON("hitl", json.RawMessage{}).
 			StorageKey("hitl_spec_json").Optional().

@@ -87,6 +87,34 @@ func TestEnvironmentsCreate_carriesEgressAndOmitsItWhenUnset(t *testing.T) {
 	}
 }
 
+func TestEnvironmentsCreate_carriesVulkanAndOmitsItWhenUnset(t *testing.T) {
+	var body []byte
+	c, cleanup := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		body, _ = io.ReadAll(r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"id":"vm-1","state":"running","task_id":"task-1","url":"u","spec":{"vulkan":true}}`)
+	})
+	defer cleanup()
+
+	env, err := c.Environments.Create(context.Background(), CreateRequest{TaskID: "task-1", Spec: Spec{Vulkan: true}})
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if !strings.Contains(string(body), `"vulkan":true`) {
+		t.Fatalf("request body missing vulkan: %s", body)
+	}
+	if !env.Spec.Vulkan {
+		t.Fatalf("response spec vulkan not decoded: %+v", env.Spec)
+	}
+
+	if _, err := c.Environments.Create(context.Background(), CreateRequest{TaskID: "task-1", Spec: Spec{CPUs: 1}}); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if strings.Contains(string(body), `"vulkan"`) {
+		t.Fatalf("vulkan sent when unset: %s", body)
+	}
+}
+
 func TestEnvironmentsCreate_carriesTheEgressSecretName(t *testing.T) {
 	var body []byte
 	c, cleanup := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -593,7 +621,7 @@ func TestHostsGetDecodesFirecrackerVersion(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		io.WriteString(w, `{"id":"host-1","url":"https://h","state":"active",
 			"capacity":{"cpus":8,"ram_mb":16384,"storage_gb":100,"vm_count":4,
-				"firecracker":"v1.16.0","firecracker_pinned":"v1.17.0"},
+				"firecracker":"v1.16.0","firecracker_pinned":"v1.17.0","venus":true},
 			"allocated":{"cpus":0,"ram_mb":0,"storage_gb":0,"vm_count":0}}`)
 	})
 	defer cleanup()
@@ -605,6 +633,9 @@ func TestHostsGetDecodesFirecrackerVersion(t *testing.T) {
 	if h.Capacity.Firecracker != "v1.16.0" || h.Capacity.FirecrackerPinned != "v1.17.0" {
 		t.Fatalf("firecracker = %q/%q, want v1.16.0/v1.17.0",
 			h.Capacity.Firecracker, h.Capacity.FirecrackerPinned)
+	}
+	if !h.Capacity.Venus || h.Allocated.Venus {
+		t.Fatalf("venus = %v/%v, want true/false", h.Capacity.Venus, h.Allocated.Venus)
 	}
 }
 

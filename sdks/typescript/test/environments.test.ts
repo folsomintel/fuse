@@ -58,6 +58,25 @@ describe("environments", () => {
     });
   });
 
+  it("create serializes spec.vulkan and decodes it from the response", async () => {
+    let body = "";
+    current = await serve(async (req, res) => {
+      body = await readBody(req);
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        `{"id":"vm-1","state":"running","task_id":"task-1","url":"https://x","spec":{"vulkan":true}}`,
+      );
+    });
+
+    const env = await current.client.environments.create({
+      task_id: "task-1",
+      spec: { vulkan: true },
+    });
+
+    expect(JSON.parse(body)).toEqual({ task_id: "task-1", spec: { vulkan: true } });
+    expect(env.spec?.vulkan).toBe(true);
+  });
+
   it("create serializes the desktop block with its window manager", async () => {
     let body = "";
     current = await serve(async (req, res) => {
